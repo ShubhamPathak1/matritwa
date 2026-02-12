@@ -11,6 +11,23 @@ export interface DbProfile {
   mom_since: number;
   response_time: string;
   location: string;
+  onboarded: boolean;
+  created_at: string;
+}
+
+export interface DbHealthProfile {
+  id: string;
+  user_id: string;
+  stage: string;
+  due_date: string | null;
+  baby_dob: string | null;
+  num_children: string;
+  health_conditions: string[];
+  blood_type: string;
+  allergies: string;
+  doctor_name: string;
+  hospital: string;
+  emergency_contact: string;
   created_at: string;
 }
 
@@ -61,7 +78,32 @@ export interface DbOffer {
   product_id: string;
   buyer_id: string;
   amount: number;
+  offer_type: 'bargain' | 'direct';
   status: string;
+  created_at: string;
+}
+
+export interface DbAppointment {
+  id: string;
+  user_id: string;
+  title: string;
+  doctor_name: string;
+  hospital: string;
+  appointment_type: string;
+  appointment_date: string;
+  notes: string;
+  is_completed: boolean;
+  created_at: string;
+}
+
+export interface DbVaccineRecord {
+  id: string;
+  user_id: string;
+  vaccine_name: string;
+  scheduled_age: string;
+  status: string;
+  given_date: string | null;
+  notes: string;
   created_at: string;
 }
 
@@ -195,6 +237,92 @@ export async function fetchProfile(id: string) {
     .from('profiles')
     .select('*')
     .eq('id', id)
+    .single();
+  if (error) throw error;
+  return data as DbProfile;
+}
+
+export async function markOnboarded(userId: string, location: string) {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ onboarded: true, location })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
+// ─── Health Profiles ─────────────────────────────────────────────────
+export async function createHealthProfile(userId: string, answers: {
+  stage: string;
+  due_date?: string;
+  baby_dob?: string;
+  num_children: string;
+  health_conditions: string[];
+  blood_type: string;
+  allergies: string;
+  doctor_name: string;
+  hospital: string;
+  emergency_contact: string;
+  location: string;
+}) {
+  const { data, error } = await supabase
+    .from('health_profiles')
+    .insert({
+      user_id: userId,
+      stage: answers.stage,
+      due_date: answers.due_date || null,
+      baby_dob: answers.baby_dob || null,
+      num_children: answers.num_children,
+      health_conditions: answers.health_conditions,
+      blood_type: answers.blood_type,
+      allergies: answers.allergies,
+      doctor_name: answers.doctor_name,
+      hospital: answers.hospital,
+      emergency_contact: answers.emergency_contact,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  // Mark profile as onboarded
+  await markOnboarded(userId, answers.location);
+
+  return data as DbHealthProfile;
+}
+
+export async function fetchHealthProfile(userId: string) {
+  const { data, error } = await supabase
+    .from('health_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as DbHealthProfile | null;
+}
+
+export async function updateHealthProfile(
+  userId: string,
+  updates: Partial<Omit<DbHealthProfile, 'id' | 'user_id' | 'created_at'>>
+) {
+  const { data, error } = await supabase
+    .from('health_profiles')
+    .update(updates)
+    .eq('user_id', userId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data as DbHealthProfile;
+}
+
+export async function updateProfile(
+  userId: string,
+  updates: Partial<Pick<DbProfile, 'name' | 'location' | 'avatar_url'>>
+) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(updates)
+    .eq('id', userId)
+    .select()
     .single();
   if (error) throw error;
   return data as DbProfile;
@@ -387,10 +515,15 @@ export function subscribeToConversations(
 }
 
 // ─── Offers ──────────────────────────────────────────────────────────
-export async function createOffer(productId: string, buyerId: string, amount: number) {
+export async function createOffer(
+  productId: string,
+  buyerId: string,
+  amount: number,
+  offerType: 'bargain' | 'direct' = 'bargain'
+) {
   const { data, error } = await supabase
     .from('offers')
-    .insert({ product_id: productId, buyer_id: buyerId, amount })
+    .insert({ product_id: productId, buyer_id: buyerId, amount, offer_type: offerType })
     .select()
     .single();
 
@@ -407,4 +540,192 @@ export async function fetchOffersForProduct(productId: string) {
 
   if (error) throw error;
   return (data || []) as DbOffer[];
+}
+
+export interface DbOfferWithDetails extends DbOffer {
+  buyer?: DbProfile;
+  product?: DbProduct;
+}
+
+export async function fetchOffersForSeller(sellerId: string) {
+  // Fetch all products by this seller, then all offers on those products
+  const { data: products, error: prodErr } = await supabase
+    .from('products')
+    .select('id')
+    .eq('seller_id', sellerId);
+
+  if (prodErr) throw prodErr;
+  if (!products || products.length === 0) return [] as DbOfferWithDetails[];
+
+  const productIds = products.map((p: any) => p.id);
+
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*, buyer:profiles!buyer_id(*), product:products!product_id(*)')
+    .in('product_id', productIds)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data || []) as DbOfferWithDetails[];
+}
+
+export async function fetchPendingOfferCount(sellerId: string) {
+  const { data: products, error: prodErr } = await supabase
+    .from('products')
+    .select('id')
+    .eq('seller_id', sellerId);
+
+  if (prodErr) throw prodErr;
+  if (!products || products.length === 0) return 0;
+
+  const productIds = products.map((p: any) => p.id);
+
+  const { count, error } = await supabase
+    .from('offers')
+    .select('*', { count: 'exact', head: true })
+    .in('product_id', productIds)
+    .eq('status', 'pending');
+
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function updateOfferStatus(offerId: string, status: 'accepted' | 'rejected') {
+  const { data, error } = await supabase
+    .from('offers')
+    .update({ status })
+    .eq('id', offerId)
+    .select('*, buyer:profiles!buyer_id(*), product:products!product_id(*)')
+    .single();
+
+  if (error) throw error;
+
+  // When accepted, mark the product as sold
+  if (status === 'accepted' && data?.product_id) {
+    await markProductSold(data.product_id);
+  }
+
+  return data as DbOfferWithDetails;
+}
+
+export async function markProductSold(productId: string) {
+  const { error } = await supabase
+    .from('products')
+    .update({ is_sold: true })
+    .eq('id', productId);
+  if (error) throw error;
+}
+
+export async function fetchOrdersForBuyer(buyerId: string) {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*, product:products!product_id(*, seller:profiles!seller_id(*)), buyer:profiles!buyer_id(*)')
+    .eq('buyer_id', buyerId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data || []) as DbOfferWithDetails[];
+}
+
+// ─── Appointments ────────────────────────────────────────────────────
+export async function fetchAppointments(userId: string) {
+  const { data, error } = await supabase
+    .from('appointments')
+    .select('*')
+    .eq('user_id', userId)
+    .order('appointment_date', { ascending: true });
+
+  if (error) throw error;
+  return (data || []) as DbAppointment[];
+}
+
+export async function createAppointment(appt: {
+  user_id: string;
+  title: string;
+  doctor_name?: string;
+  hospital?: string;
+  appointment_type: string;
+  appointment_date: string;
+  notes?: string;
+}) {
+  const { data, error } = await supabase
+    .from('appointments')
+    .insert({
+      user_id: appt.user_id,
+      title: appt.title,
+      doctor_name: appt.doctor_name || '',
+      hospital: appt.hospital || '',
+      appointment_type: appt.appointment_type,
+      appointment_date: appt.appointment_date,
+      notes: appt.notes || '',
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data as DbAppointment;
+}
+
+export async function updateAppointment(id: string, updates: Partial<DbAppointment>) {
+  const { error } = await supabase
+    .from('appointments')
+    .update(updates)
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function deleteAppointment(id: string) {
+  const { error } = await supabase
+    .from('appointments')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+// ─── Vaccine Records ─────────────────────────────────────────────────
+export async function fetchVaccineRecords(userId: string) {
+  const { data, error } = await supabase
+    .from('vaccine_records')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return (data || []) as DbVaccineRecord[];
+}
+
+export async function createVaccineRecord(rec: {
+  user_id: string;
+  vaccine_name: string;
+  scheduled_age: string;
+  status: string;
+  given_date?: string | null;
+  notes?: string;
+}) {
+  const { data, error } = await supabase
+    .from('vaccine_records')
+    .insert({
+      user_id: rec.user_id,
+      vaccine_name: rec.vaccine_name,
+      scheduled_age: rec.scheduled_age,
+      status: rec.status,
+      given_date: rec.given_date || null,
+      notes: rec.notes || '',
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data as DbVaccineRecord;
+}
+
+export async function updateVaccineRecord(id: string, updates: Partial<DbVaccineRecord>) {
+  const { error } = await supabase
+    .from('vaccine_records')
+    .update(updates)
+    .eq('id', id);
+
+  if (error) throw error;
 }

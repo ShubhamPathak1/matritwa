@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart, MapPin, Clock, Star } from 'lucide-react';
 import { DbProduct } from '@/lib/database';
+import { buyerTotal, formatRs } from '@/lib/pricing';
 
 interface ProductCardProps {
   product: DbProduct;
@@ -72,8 +73,8 @@ export default function ProductCard({ product, isFavorited, onToggleFavorite, on
         </h3>
 
         <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-lg font-bold text-[#5a9060]">${product.price}</span>
-          <span className="text-sm text-stone-400 line-through">${product.original_price}</span>
+          <span className="text-lg font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+          <span className="text-sm text-stone-400 line-through">{formatRs(product.original_price)}</span>
         </div>
 
         {(product.size || product.age_range) && (

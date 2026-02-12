@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { DbProduct, fetchFavorites, addFavorite, removeFavorite } from '@/lib/database';
+import { DbProduct, fetchFavorites, addFavorite, removeFavorite, createHealthProfile } from '@/lib/database';
 import Navbar from './Navbar';
 import HeroSection from './HeroSection';
 import CategoryCards from './CategoryCards';
@@ -16,9 +16,16 @@ import ChatModal from './ChatModal';
 import ListingModal from './ListingModal';
 import FavoritesPanel from './FavoritesPanel';
 import AuthModal from './AuthModal';
+import HealthQuestionnaire, { HealthAnswers } from './HealthQuestionnaire';
+import CareDashboard from './CareDashboard';
+
+export type AppMode = 'care' | 'marketplace';
 
 const AppLayout: React.FC = () => {
-  const { user } = useAuth();
+  const { user, needsOnboarding, completeOnboarding } = useAuth();
+
+  const [mode, setMode] = useState<AppMode>('care');
+  const [onboardingLoading, setOnboardingLoading] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -94,6 +101,43 @@ const AppLayout: React.FC = () => {
     setChatOpen(true);
   }, [user]);
 
+  const handleOnboardingComplete = useCallback(async (answers: HealthAnswers) => {
+    if (!user) return;
+    setOnboardingLoading(true);
+    try {
+      await createHealthProfile(user.id, {
+        stage: answers.stage,
+        due_date: answers.due_date || undefined,
+        baby_dob: answers.baby_dob || undefined,
+        num_children: answers.num_children,
+        health_conditions: answers.health_conditions,
+        blood_type: answers.blood_type,
+        allergies: answers.allergies,
+        doctor_name: answers.doctor_name,
+        hospital: answers.hospital,
+        emergency_contact: answers.emergency_contact,
+        location: answers.location,
+      });
+    } catch (err) {
+      console.error('Onboarding error:', err);
+    } finally {
+      // Always transition past the questionnaire, even if DB save failed
+      completeOnboarding();
+      setOnboardingLoading(false);
+    }
+  }, [user, completeOnboarding]);
+
+  // Show health questionnaire for users who haven't onboarded
+  if (user && needsOnboarding) {
+    return (
+      <HealthQuestionnaire
+        userName={user.name}
+        onComplete={handleOnboardingComplete}
+        loading={onboardingLoading}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar
@@ -105,27 +149,35 @@ const AppLayout: React.FC = () => {
         onOpenFavorites={() => setFavoritesOpen(true)}
         onOpenListing={() => setListingOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
+        mode={mode}
+        onModeChange={setMode}
       />
 
-      <HeroSection onSearch={handleSearch} onBrowse={handleBrowse} onSell={() => setListingOpen(true)} />
-      <TrustBadges />
-      <CategoryCards selectedCategory={selectedCategory} onSelectCategory={handleSelectCategory} />
+      {mode === 'care' && user ? (
+        <CareDashboard />
+      ) : (
+        <>
+          <HeroSection onSearch={handleSearch} onBrowse={handleBrowse} onSell={() => setListingOpen(true)} />
+          <TrustBadges />
+          <CategoryCards selectedCategory={selectedCategory} onSelectCategory={handleSelectCategory} />
 
-      <ProductGrid
-        searchQuery={searchQuery}
-        selectedCategory={selectedCategory}
-        favorites={favorites}
-        onToggleFavorite={handleToggleFavorite}
-        onViewProduct={handleViewProduct}
-        gridRef={gridRef}
-        refreshKey={refreshKey}
-      />
+          <ProductGrid
+            searchQuery={searchQuery}
+            selectedCategory={selectedCategory}
+            favorites={favorites}
+            onToggleFavorite={handleToggleFavorite}
+            onViewProduct={handleViewProduct}
+            gridRef={gridRef}
+            refreshKey={refreshKey}
+          />
 
-      <HowItWorks />
-      <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
-      <Testimonials />
-      <Newsletter />
-      <Footer onOpenAuth={() => setAuthOpen(true)} onOpenListing={() => setListingOpen(true)} />
+          <HowItWorks />
+          <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
+          <Testimonials />
+          <Newsletter />
+          <Footer onOpenAuth={() => setAuthOpen(true)} onOpenListing={() => setListingOpen(true)} />
+        </>
+      )}
 
       {/* Modals */}
       {selectedProduct && (
