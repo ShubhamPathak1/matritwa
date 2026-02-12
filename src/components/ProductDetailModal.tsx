@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { X, Heart, MapPin, Clock, Star, Shield, MessageCircle, Tag, ChevronRight } from 'lucide-react';
+import { X, Heart, MapPin, Clock, Star, Shield, MessageCircle, ShoppingBag, ChevronRight, Info, Check, Loader2, ArrowLeft } from 'lucide-react';
 import { DbProduct, createOffer } from '@/lib/database';
 import { useAuth } from '@/contexts/AuthContext';
 import { categoryLabels } from '@/data/products';
+import { buyerTotal, buyerFee, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 
 interface ProductDetailModalProps {
   product: DbProduct;
@@ -28,29 +29,49 @@ export default function ProductDetailModal({
   onNeedAuth,
 }: ProductDetailModalProps) {
   const { user } = useAuth();
-  const [showOffer, setShowOffer] = useState(false);
+  const [buyStep, setBuyStep] = useState<'idle' | 'choose' | 'bargain' | 'confirming' | 'done'>('idle');
   const [offerAmount, setOfferAmount] = useState('');
-  const [offerSent, setOfferSent] = useState(false);
-  const [offerError, setOfferError] = useState('');
+  const [orderSent, setOrderSent] = useState(false);
+  const [orderError, setOrderError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const discount = Math.round(((product.original_price - product.price) / product.original_price) * 100);
 
-  const handleSendOffer = async (e: React.FormEvent) => {
+  /** Direct purchase at listed price */
+  const handleDirectBuy = async () => {
+    if (!user) { onNeedAuth(); return; }
+    setOrderError('');
+    setSubmitting(true);
+    setBuyStep('confirming');
+
+    try {
+      await createOffer(product.id, user.id, product.price, 'direct');
+      setOrderSent(true);
+      setBuyStep('done');
+    } catch (err: any) {
+      setOrderError(err.message || 'Failed to place order');
+      setBuyStep('choose');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  /** Bargain offer at custom price */
+  const handleSendBargain = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { onNeedAuth(); return; }
     if (!offerAmount) return;
-    setOfferError('');
+    setOrderError('');
+    setSubmitting(true);
 
     try {
-      await createOffer(product.id, user.id, parseFloat(offerAmount));
-      setOfferSent(true);
-      setTimeout(() => {
-        setOfferSent(false);
-        setShowOffer(false);
-        setOfferAmount('');
-      }, 2000);
+      await createOffer(product.id, user.id, parseFloat(offerAmount), 'bargain');
+      setOrderSent(true);
+      setBuyStep('done');
     } catch (err: any) {
-      setOfferError(err.message || 'Failed to send offer');
+      setOrderError(err.message || 'Failed to send offer');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -93,9 +114,13 @@ export default function ProductDetailModal({
           {/* Details */}
           <div className="md:w-1/2 p-6 md:p-8">
             <h2 className="text-2xl font-bold text-stone-800 mb-2">{product.title}</h2>
-            <div className="flex items-baseline gap-3 mb-4">
-              <span className="text-3xl font-bold text-[#5a9060]">${product.price}</span>
-              <span className="text-lg text-stone-400 line-through">${product.original_price}</span>
+            <div className="flex items-baseline gap-3 mb-1">
+              <span className="text-3xl font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+              <span className="text-lg text-stone-400 line-through">{formatRs(product.original_price)}</span>
+            </div>
+            <div className="flex items-center gap-1 mb-4">
+              <Info className="w-3.5 h-3.5 text-stone-400" />
+              <span className="text-xs text-stone-400">Base {formatRs(product.price)} + {COMMISSION_RATE * 100}% service & delivery fee</span>
             </div>
 
             <div className="flex flex-wrap gap-2 mb-5">
@@ -149,23 +174,23 @@ export default function ProductDetailModal({
               <button
                 onClick={() => {
                   if (!user) { onNeedAuth(); return; }
-                  onMessageSeller(product);
+                  setBuyStep('choose');
                 }}
                 className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#7BAE7F]/25 transition-all active:scale-[0.98]"
               >
-                <MessageCircle className="w-5 h-5" />
-                Message Seller
+                <ShoppingBag className="w-5 h-5" />
+                Buy Item
               </button>
 
               <div className="flex gap-3">
                 <button
                   onClick={() => {
                     if (!user) { onNeedAuth(); return; }
-                    setShowOffer(!showOffer);
+                    onMessageSeller(product);
                   }}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-[#7BAE7F] text-[#5a9060] font-semibold rounded-xl hover:bg-[#7BAE7F]/5 transition-all"
                 >
-                  <Tag className="w-4 h-4" />Make an Offer
+                  <MessageCircle className="w-4 h-4" />Message Seller
                 </button>
                 <button
                   onClick={() => onToggleFavorite(product.id)}
@@ -178,46 +203,121 @@ export default function ProductDetailModal({
               </div>
             </div>
 
-            {/* Offer Form */}
-            {showOffer && (
-              <form onSubmit={handleSendOffer} className="mt-4 p-4 bg-amber-50 rounded-xl border border-amber-200">
-                {offerSent ? (
-                  <div className="text-center py-2">
-                    <div className="w-10 h-10 bg-[#7BAE7F] rounded-full flex items-center justify-center mx-auto mb-2">
-                      <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
+            {/* Buy Flow */}
+            {buyStep !== 'idle' && (
+              <div className="mt-4 rounded-xl border border-stone-200 overflow-hidden">
+                {/* ── Done ── */}
+                {buyStep === 'done' && (
+                  <div className="p-5 bg-emerald-50 text-center">
+                    <div className="w-12 h-12 bg-[#7BAE7F] rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Check className="w-6 h-6 text-white" />
                     </div>
-                    <p className="font-semibold text-stone-800">Offer sent!</p>
-                    <p className="text-sm text-stone-500">The seller will be notified</p>
+                    <p className="font-bold text-stone-800 text-base">Order placed!</p>
+                    <p className="text-sm text-stone-500 mt-1">The seller will review your request. You can track the status in your profile.</p>
+                    <button onClick={onClose} className="mt-4 px-5 py-2 bg-[#7BAE7F] text-white text-sm font-semibold rounded-lg hover:bg-[#6a9d6e] transition-colors">
+                      Done
+                    </button>
                   </div>
-                ) : (
-                  <>
-                    <label className="block text-sm font-semibold text-stone-700 mb-2">Your Offer</label>
+                )}
+
+                {/* ── Choose: Proceed or Bargain ── */}
+                {buyStep === 'choose' && (
+                  <div className="p-5 bg-stone-50 space-y-3">
+                    <p className="text-sm font-semibold text-stone-700 mb-3">How would you like to buy?</p>
+
+                    {/* Proceed at listed price */}
+                    <button
+                      onClick={handleDirectBuy}
+                      disabled={submitting}
+                      className="w-full flex items-center justify-between p-4 bg-white rounded-xl border-2 border-[#7BAE7F] hover:shadow-md transition-all group"
+                    >
+                      <div className="text-left">
+                        <p className="font-semibold text-stone-800">Proceed to Buy</p>
+                        <p className="text-xs text-stone-500 mt-0.5">Buy at listed price — {formatRs(buyerTotal(product.price))} total</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+                        <ChevronRight className="w-5 h-5 text-[#7BAE7F] group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </button>
+
+                    {/* Set Bargain */}
+                    <button
+                      onClick={() => setBuyStep('bargain')}
+                      className="w-full flex items-center justify-between p-4 bg-white rounded-xl border-2 border-amber-300 hover:shadow-md transition-all group"
+                    >
+                      <div className="text-left">
+                        <p className="font-semibold text-stone-800">Set Bargain Price</p>
+                        <p className="text-xs text-stone-500 mt-0.5">Suggest your own price to the seller</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-amber-500 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+
+                    {orderError && <p className="text-xs text-red-500 bg-red-50 p-2 rounded-lg">{orderError}</p>}
+                  </div>
+                )}
+
+                {/* ── Confirming (loading state for direct buy) ── */}
+                {buyStep === 'confirming' && (
+                  <div className="p-6 bg-stone-50 flex flex-col items-center gap-3">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#7BAE7F]" />
+                    <p className="text-sm font-medium text-stone-600">Placing your order...</p>
+                  </div>
+                )}
+
+                {/* ── Bargain Form ── */}
+                {buyStep === 'bargain' && (
+                  <form onSubmit={handleSendBargain} className="p-5 bg-amber-50">
+                    <div className="flex items-center gap-2 mb-3">
+                      <button type="button" onClick={() => setBuyStep('choose')} className="p-1 hover:bg-amber-100 rounded-lg transition-colors">
+                        <ArrowLeft className="w-4 h-4 text-stone-500" />
+                      </button>
+                      <p className="text-sm font-semibold text-stone-700">Set Your Bargain Price</p>
+                    </div>
+
                     <div className="flex gap-2">
                       <div className="relative flex-1">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 font-medium">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 font-medium text-sm">Rs</span>
                         <input
                           type="number"
                           value={offerAmount}
                           onChange={(e) => setOfferAmount(e.target.value)}
                           placeholder={String(Math.round(product.price * 0.85))}
-                          className="w-full pl-7 pr-4 py-2.5 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 text-sm"
+                          className="w-full pl-8 pr-4 py-2.5 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 text-sm"
                           min="1"
                         />
                       </div>
                       <button
                         type="submit"
-                        className="px-6 py-2.5 bg-[#7BAE7F] text-white font-semibold rounded-lg hover:bg-[#6a9d6e] transition-colors flex items-center gap-1"
+                        disabled={submitting || !offerAmount}
+                        className="px-6 py-2.5 bg-[#7BAE7F] text-white font-semibold rounded-lg hover:bg-[#6a9d6e] transition-colors flex items-center gap-1 disabled:opacity-50"
                       >
-                        Send<ChevronRight className="w-4 h-4" />
+                        {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Send<ChevronRight className="w-4 h-4" /></>}
                       </button>
                     </div>
-                    {offerError && <p className="text-xs text-red-500 mt-2">{offerError}</p>}
-                    <p className="text-xs text-stone-500 mt-2">Listed at ${product.price} - suggest a fair price!</p>
-                  </>
+
+                    {offerAmount && parseFloat(offerAmount) > 0 && (
+                      <div className="mt-2 bg-white/60 rounded-lg p-2.5 border border-amber-100 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-stone-500">Your offer</span>
+                          <span className="font-medium text-stone-700">{formatRs(parseFloat(offerAmount))}</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-stone-500">Service & delivery ({COMMISSION_RATE * 100}%)</span>
+                          <span className="font-medium text-stone-500">+ {formatRs(buyerFee(parseFloat(offerAmount)))}</span>
+                        </div>
+                        <div className="border-t border-amber-200 pt-1 flex justify-between text-xs">
+                          <span className="font-semibold text-stone-700">You'll pay</span>
+                          <span className="font-bold text-[#5a9060]">{formatRs(buyerTotal(parseFloat(offerAmount)))}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {orderError && <p className="text-xs text-red-500 mt-2">{orderError}</p>}
+                    <p className="text-xs text-stone-500 mt-2">Listed at {formatRs(product.price)} — suggest a fair price!</p>
+                  </form>
                 )}
-              </form>
+              </div>
             )}
           </div>
         </div>

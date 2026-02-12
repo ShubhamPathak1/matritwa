@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Heart, Trash2, MessageCircle, Loader2 } from 'lucide-react';
 import { DbProduct, fetchProducts } from '@/lib/database';
+import { buyerTotal, formatRs } from '@/lib/pricing';
 
 interface FavoritesPanelProps {
   isOpen: boolean;
@@ -81,8 +82,8 @@ export default function FavoritesPanel({
                       {product.title}
                     </button>
                     <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-base font-bold text-[#5a9060]">${product.price}</span>
-                      <span className="text-xs text-stone-400 line-through">${product.original_price}</span>
+                      <span className="text-base font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+                      <span className="text-xs text-stone-400 line-through">{formatRs(product.original_price)}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
                       <button onClick={() => onMessageSeller(product)} className="flex items-center gap-1 px-3 py-1.5 bg-[#7BAE7F] text-white text-xs font-medium rounded-lg hover:bg-[#6a9d6e] transition-colors">

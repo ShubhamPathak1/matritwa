@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Camera, Plus, ChevronRight, ChevronLeft, Check, DollarSign, Loader2 } from 'lucide-react';
+import { X, Camera, Plus, ChevronRight, ChevronLeft, Check, Loader2 } from 'lucide-react';
+import { sellerReceives, sellerFee, buyerTotal, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 import { useAuth } from '@/contexts/AuthContext';
 import { createProduct } from '@/lib/database';
 import { defaultProductImages } from '@/data/products';
@@ -56,7 +57,7 @@ export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCre
     setSubmitting(true);
 
     try {
-      await createProduct({
+      const productData = {
         title: form.title,
         price: parseFloat(form.price) || 0,
         original_price: parseFloat(form.originalPrice) || parseFloat(form.price) * 1.5,
@@ -68,7 +69,10 @@ export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCre
         seller_id: user.id,
         description: form.description,
         location: form.location || user.location || 'United States',
-      });
+      };
+      console.log('Creating product:', productData);
+      const result = await createProduct(productData);
+      console.log('Product created:', result);
 
       setSubmitted(true);
       onProductCreated();
@@ -224,18 +228,38 @@ export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCre
                 <div>
                   <label className="block text-sm font-semibold text-stone-700 mb-2">Your Price</label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
-                    <input type="number" value={form.price} onChange={(e) => updateForm('price', e.target.value)} placeholder="0.00" className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F]" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm font-medium">Rs</span>
+                    <input type="number" value={form.price} onChange={(e) => updateForm('price', e.target.value)} placeholder="0" className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F]" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-stone-700 mb-2">Original Price</label>
                   <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
-                    <input type="number" value={form.originalPrice} onChange={(e) => updateForm('originalPrice', e.target.value)} placeholder="0.00" className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F]" />
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm font-medium">Rs</span>
+                    <input type="number" value={form.originalPrice} onChange={(e) => updateForm('originalPrice', e.target.value)} placeholder="0" className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F]" />
                   </div>
                 </div>
               </div>
+
+              {/* Commission breakdown */}
+              {form.price && parseFloat(form.price) > 0 && (
+                <div className="bg-stone-50 rounded-xl p-4 border border-stone-100 space-y-2">
+                  <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">Earnings Preview</p>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-stone-600">Listed price</span>
+                    <span className="font-medium text-stone-700">{formatRs(parseFloat(form.price))}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-stone-600">Platform fee ({COMMISSION_RATE * 100}%)</span>
+                    <span className="font-medium text-red-500">− {formatRs(sellerFee(parseFloat(form.price)))}</span>
+                  </div>
+                  <div className="border-t border-stone-200 pt-2 flex items-center justify-between text-sm">
+                    <span className="font-semibold text-stone-700">You'll receive</span>
+                    <span className="font-bold text-[#5a9060]">{formatRs(sellerReceives(parseFloat(form.price)))}</span>
+                  </div>
+                  <p className="text-[11px] text-stone-400 mt-1">Buyer pays {formatRs(buyerTotal(parseFloat(form.price)))} (incl. delivery & service fee)</p>
+                </div>
+              )}
               {(form.category === 'clothes' || form.category === 'gear') && (
                 <div>
                   <label className="block text-sm font-semibold text-stone-700 mb-2">Size</label>
@@ -272,6 +296,9 @@ export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCre
               {error && <p className="text-sm text-red-500 bg-red-50 p-3 rounded-xl">{error}</p>}
             </div>
           )}
+
+          {/* Error display (always visible) */}
+          {error && step !== 3 && <p className="text-sm text-red-500 bg-red-50 p-3 rounded-xl mt-3">{error}</p>}
         </div>
 
         {/* Footer */}
