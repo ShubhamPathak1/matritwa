@@ -1,0 +1,122 @@
+import React, { useState } from 'react';
+import { Search, Heart, MessageCircle, Plus, User, Menu, X, ShoppingBag, LogOut } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+
+interface NavbarProps {
+  onSearch: (query: string) => void;
+  searchQuery: string;
+  favoritesCount: number;
+  unreadMessages: number;
+  onOpenChat: () => void;
+  onOpenFavorites: () => void;
+  onOpenListing: () => void;
+  onOpenAuth: () => void;
+}
+
+export default function Navbar({
+  onSearch, searchQuery, favoritesCount, unreadMessages,
+  onOpenChat, onOpenFavorites, onOpenListing, onOpenAuth,
+}: NavbarProps) {
+  const { user, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  return (
+    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-9 h-9 bg-gradient-to-br from-[#7BAE7F] to-[#5a9060] rounded-xl flex items-center justify-center shadow-sm">
+              <ShoppingBag className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-[#5a9060] to-[#7BAE7F] bg-clip-text text-transparent">TinyTrade</span>
+          </div>
+
+          <div className="hidden md:flex flex-1 max-w-xl mx-8">
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+              <input type="text" placeholder="Search baby clothes, toys, gear..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all placeholder:text-stone-400" />
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-1">
+            <button onClick={onOpenFavorites} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Favorites">
+              <Heart className="w-5 h-5 text-stone-500 group-hover:text-rose-500 transition-colors" />
+              {favoritesCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{favoritesCount}</span>}
+            </button>
+            <button onClick={onOpenChat} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Messages">
+              <MessageCircle className="w-5 h-5 text-stone-500 group-hover:text-[#7BAE7F] transition-colors" />
+              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#7BAE7F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
+            </button>
+            <button onClick={onOpenListing} className="ml-2 flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white text-sm font-semibold rounded-full hover:shadow-lg hover:shadow-[#7BAE7F]/25 transition-all active:scale-95">
+              <Plus className="w-4 h-4" />Sell Item
+            </button>
+            {user ? (
+              <div className="ml-1 flex items-center gap-2">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-stone-50 rounded-full border border-stone-200">
+                  <img src={user.avatar_url} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
+                  <span className="text-sm font-medium text-stone-700 max-w-[100px] truncate">{user.name}</span>
+                </div>
+                <button onClick={logout} className="p-2 rounded-xl hover:bg-stone-100 transition-colors" title="Sign Out">
+                  <LogOut className="w-4 h-4 text-stone-500" />
+                </button>
+              </div>
+            ) : (
+              <button onClick={onOpenAuth} className="ml-1 p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Sign In">
+                <User className="w-5 h-5 text-stone-500 group-hover:text-stone-700 transition-colors" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex md:hidden items-center gap-2">
+            <button onClick={onOpenChat} className="relative p-2 rounded-lg hover:bg-stone-100">
+              <MessageCircle className="w-5 h-5 text-stone-500" />
+              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#7BAE7F] text-white text-[9px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
+            </button>
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg hover:bg-stone-100">
+              {mobileMenuOpen ? <X className="w-5 h-5 text-stone-600" /> : <Menu className="w-5 h-5 text-stone-600" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="md:hidden pb-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+            <input type="text" placeholder="Search baby items..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all" />
+          </div>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-white border-t border-stone-100 shadow-lg">
+          <div className="px-4 py-3 space-y-1">
+            {user && (
+              <div className="flex items-center gap-3 px-3 py-3 mb-2 bg-stone-50 rounded-xl">
+                <img src={user.avatar_url} alt={user.name} className="w-8 h-8 rounded-full object-cover" />
+                <div>
+                  <p className="text-sm font-semibold text-stone-800">{user.name}</p>
+                  <p className="text-xs text-stone-500">Mom since {user.mom_since}</p>
+                </div>
+              </div>
+            )}
+            <button onClick={() => { onOpenFavorites(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+              <Heart className="w-5 h-5 text-rose-500" /><span className="text-sm font-medium text-stone-700">Favorites</span>
+              {favoritesCount > 0 && <span className="ml-auto bg-rose-100 text-rose-600 text-xs font-bold px-2 py-0.5 rounded-full">{favoritesCount}</span>}
+            </button>
+            <button onClick={() => { onOpenListing(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+              <Plus className="w-5 h-5 text-[#7BAE7F]" /><span className="text-sm font-medium text-stone-700">Sell an Item</span>
+            </button>
+            {user ? (
+              <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+                <LogOut className="w-5 h-5 text-stone-500" /><span className="text-sm font-medium text-stone-700">Sign Out</span>
+              </button>
+            ) : (
+              <button onClick={() => { onOpenAuth(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+                <User className="w-5 h-5 text-stone-500" /><span className="text-sm font-medium text-stone-700">Sign In / Sign Up</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+}
