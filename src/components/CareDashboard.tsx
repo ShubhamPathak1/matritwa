@@ -136,7 +136,7 @@ export default function CareDashboard() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       {/* Greeting */}
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex items-center gap-2 mb-1">
           {greeting.icon}
           <span className="text-sm font-medium text-stone-500">{greeting.text}</span>
@@ -151,6 +151,59 @@ export default function CareDashboard() {
           }
         </p>
       </div>
+
+      {/* Quick Actions — PRIMARY FEATURE */}
+      <div className="mb-8">
+        <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-[#FB9B8F]" />
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          {quickActions.map((action) => (
+            <button
+              key={action.id}
+              onClick={() => setActiveSection(activeSection === action.id ? null : action.id)}
+              className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all group ${
+                activeSection === action.id
+                  ? 'bg-[#FB9B8F]/10 border-[#FB9B8F]/40 shadow-lg shadow-[#FB9B8F]/10 scale-[1.02]'
+                  : 'bg-white border-stone-100 hover:border-[#FB9B8F]/30 hover:shadow-lg hover:shadow-[#FB9B8F]/10 hover:scale-[1.02]'
+              }`}
+            >
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${action.color} group-hover:scale-110 transition-transform`}>
+                {React.cloneElement(action.icon as React.ReactElement, { className: 'w-6 h-6' })}
+              </div>
+              <span className="text-sm font-semibold text-stone-700">{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Active Sections */}
+      {activeSection === 'appointments' && (
+        <div className="mb-8 animate-fade-in">
+          <AppointmentTracker />
+        </div>
+      )}
+      {activeSection === 'vaccines' && (
+        <div className="mb-8 animate-fade-in">
+          <VaccineTracker />
+        </div>
+      )}
+      {activeSection === 'emergency' && (
+        <div className="mb-8 animate-fade-in">
+          <EmergencyAlert />
+        </div>
+      )}
+      {activeSection === 'log' && (
+        <div className="mb-8 animate-fade-in">
+          <SymptomLogger />
+        </div>
+      )}
+      {activeSection === 'records' && (
+        <div className="mb-8 animate-fade-in">
+          <HealthRecords />
+        </div>
+      )}
 
       {/* Health Summary Card */}
       <div className="bg-gradient-to-br from-[#FB9B8F]/10 via-white to-pink-50 rounded-3xl border border-[#FB9B8F]/20 p-6 mb-8">
@@ -231,67 +284,6 @@ export default function CareDashboard() {
           ))}
         </div>
       </div>
-
-      {/* Quick Actions */}
-      <div className="mb-8">
-        <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#FB9B8F]" />
-          Quick Actions
-        </h2>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-          {quickActions.map((action) => (
-            <button
-              key={action.id}
-              onClick={() => setActiveSection(activeSection === action.id ? null : action.id)}
-              className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all group ${
-                activeSection === action.id
-                  ? 'bg-[#FB9B8F]/10 border-[#FB9B8F]/30 shadow-md'
-                  : 'bg-white border-stone-100 hover:border-[#FB9B8F]/30 hover:shadow-md'
-              }`}
-            >
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${action.color} group-hover:scale-110 transition-transform`}>
-                {action.icon}
-              </div>
-              <span className="text-xs font-medium text-stone-600">{action.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Active Section: Appointments */}
-      {activeSection === 'appointments' && (
-        <div className="mb-8 animate-fade-in">
-          <AppointmentTracker />
-        </div>
-      )}
-
-      {/* Active Section: Vaccines */}
-      {activeSection === 'vaccines' && (
-        <div className="mb-8 animate-fade-in">
-          <VaccineTracker />
-        </div>
-      )}
-
-      {/* Active Section: Emergency */}
-      {activeSection === 'emergency' && (
-        <div className="mb-8 animate-fade-in">
-          <EmergencyAlert />
-        </div>
-      )}
-
-      {/* Active Section: Log Symptoms */}
-      {activeSection === 'log' && (
-        <div className="mb-8 animate-fade-in">
-          <SymptomLogger />
-        </div>
-      )}
-
-      {/* Active Section: Health Records */}
-      {activeSection === 'records' && (
-        <div className="mb-8 animate-fade-in">
-          <HealthRecords />
-        </div>
-      )}
 
       {/* Milestones (for expecting moms) */}
       {healthProfile?.stage === 'Expecting' && (

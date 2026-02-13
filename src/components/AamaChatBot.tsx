@@ -11,13 +11,16 @@ export default function AamaChatBot() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-white border border-[#FB9B8F] rounded-full shadow-lg shadow-[#FB9B8F]/30 hover:shadow-xl hover:shadow-[#FB9B8F]/40 transition-all hover:scale-105 active:scale-95 flex items-center justify-center overflow-hidden"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 pl-2 pr-5 py-2 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] rounded-full shadow-xl shadow-[#FB9B8F]/40 hover:shadow-2xl hover:shadow-[#F57799]/50 transition-all hover:scale-105 active:scale-95"
           title="Chat with Aama AI"
         >
-          <img src="/matritwa-logo.png" alt="Aama AI" className="w-10 h-10 object-contain rounded-full" />
+          <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden flex-shrink-0">
+            <img src="/matritwa-logo.png" alt="Aama AI" className="w-8 h-8 object-contain" />
+          </div>
+          <span className="text-white font-bold text-sm whitespace-nowrap">Ask Aama AI</span>
           {/* Ping animation */}
-          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 rounded-full animate-ping opacity-75" />
-          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 rounded-full" />
+          <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-white rounded-full animate-ping opacity-60" />
+          <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-white rounded-full" />
         </button>
       )}
 
