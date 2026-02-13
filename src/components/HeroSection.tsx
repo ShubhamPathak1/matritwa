@@ -33,11 +33,7 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
       {/* Content */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 lg:py-36">
         <div className="max-w-2xl">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 backdrop-blur-md rounded-full border border-white/20 mb-6">
-            <Sparkles className="w-4 h-4 text-amber-300" />
-            <span className="text-sm font-medium text-white/90">Trusted by 10,000+ moms nationwide</span>
-          </div>
+          
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-4">
