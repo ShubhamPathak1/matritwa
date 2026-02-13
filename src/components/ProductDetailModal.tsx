@@ -76,7 +76,7 @@ export default function ProductDetailModal({
   };
 
   const conditionColors: Record<string, string> = {
-    'Like New': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    'Like New': 'bg-aama-100 text-aama-700 border-aama-200',
     'Gently Used': 'bg-amber-100 text-amber-700 border-amber-200',
     'Well-Loved': 'bg-rose-100 text-rose-700 border-rose-200',
   };
@@ -106,7 +106,7 @@ export default function ProductDetailModal({
                 {product.condition}
               </span>
               {discount > 40 && (
-                <span className="px-3 py-1.5 bg-[#7BAE7F] text-white text-xs font-bold rounded-full">{discount}% off</span>
+                <span className="px-3 py-1.5 bg-[#FB9B8F] text-[#4A4A4A] text-xs font-bold rounded-full">{discount}% off</span>
               )}
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function ProductDetailModal({
           <div className="md:w-1/2 p-6 md:p-8">
             <h2 className="text-2xl font-bold text-stone-800 mb-2">{product.title}</h2>
             <div className="flex items-baseline gap-3 mb-1">
-              <span className="text-3xl font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+              <span className="text-3xl font-bold text-[#F57799]">{formatRs(buyerTotal(product.price))}</span>
               <span className="text-lg text-stone-400 line-through">{formatRs(product.original_price)}</span>
             </div>
             <div className="flex items-center gap-1 mb-4">
@@ -151,7 +151,7 @@ export default function ProductDetailModal({
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-stone-800">{product.seller.name}</span>
-                      <Shield className="w-4 h-4 text-[#7BAE7F]" />
+                      <Shield className="w-4 h-4 text-[#FB9B8F]" />
                     </div>
                     <div className="flex items-center gap-3 text-xs text-stone-500 mt-0.5">
                       <span className="flex items-center gap-1">
@@ -163,7 +163,7 @@ export default function ProductDetailModal({
                   </div>
                   <div className="text-right">
                     <span className="text-xs text-stone-500">Responds</span>
-                    <p className="text-xs font-semibold text-[#5a9060]">{product.seller.response_time}</p>
+                    <p className="text-xs font-semibold text-[#F57799]">{product.seller.response_time}</p>
                   </div>
                 </div>
               </div>
@@ -176,7 +176,7 @@ export default function ProductDetailModal({
                   if (!user) { onNeedAuth(); return; }
                   setBuyStep('choose');
                 }}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#7BAE7F]/25 transition-all active:scale-[0.98]"
+                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#FB9B8F]/25 transition-all active:scale-[0.98]"
               >
                 <ShoppingBag className="w-5 h-5" />
                 Buy Item
@@ -188,7 +188,7 @@ export default function ProductDetailModal({
                     if (!user) { onNeedAuth(); return; }
                     onMessageSeller(product);
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-[#7BAE7F] text-[#5a9060] font-semibold rounded-xl hover:bg-[#7BAE7F]/5 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-[#FB9B8F] text-[#F57799] font-semibold rounded-xl hover:bg-[#FB9B8F]/5 transition-all"
                 >
                   <MessageCircle className="w-4 h-4" />Message Seller
                 </button>
@@ -208,13 +208,13 @@ export default function ProductDetailModal({
               <div className="mt-4 rounded-xl border border-stone-200 overflow-hidden">
                 {/* ── Done ── */}
                 {buyStep === 'done' && (
-                  <div className="p-5 bg-emerald-50 text-center">
-                    <div className="w-12 h-12 bg-[#7BAE7F] rounded-full flex items-center justify-center mx-auto mb-3">
+                  <div className="p-5 bg-aama-50 text-center">
+                    <div className="w-12 h-12 bg-[#FB9B8F] rounded-full flex items-center justify-center mx-auto mb-3">
                       <Check className="w-6 h-6 text-white" />
                     </div>
                     <p className="font-bold text-stone-800 text-base">Order placed!</p>
                     <p className="text-sm text-stone-500 mt-1">The seller will review your request. You can track the status in your profile.</p>
-                    <button onClick={onClose} className="mt-4 px-5 py-2 bg-[#7BAE7F] text-white text-sm font-semibold rounded-lg hover:bg-[#6a9d6e] transition-colors">
+                    <button onClick={onClose} className="mt-4 px-5 py-2 bg-[#FB9B8F] text-[#4A4A4A] text-sm font-semibold rounded-lg hover:bg-[#FDC3A1] transition-colors">
                       Done
                     </button>
                   </div>
@@ -229,15 +229,15 @@ export default function ProductDetailModal({
                     <button
                       onClick={handleDirectBuy}
                       disabled={submitting}
-                      className="w-full flex items-center justify-between p-4 bg-white rounded-xl border-2 border-[#7BAE7F] hover:shadow-md transition-all group"
+                      className="w-full flex items-center justify-between p-4 bg-white rounded-xl border-2 border-[#FB9B8F] hover:shadow-md transition-all group"
                     >
                       <div className="text-left">
                         <p className="font-semibold text-stone-800">Proceed to Buy</p>
                         <p className="text-xs text-stone-500 mt-0.5">Buy at listed price — {formatRs(buyerTotal(product.price))} total</p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-lg font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
-                        <ChevronRight className="w-5 h-5 text-[#7BAE7F] group-hover:translate-x-0.5 transition-transform" />
+                        <span className="text-lg font-bold text-[#F57799]">{formatRs(buyerTotal(product.price))}</span>
+                        <ChevronRight className="w-5 h-5 text-[#FB9B8F] group-hover:translate-x-0.5 transition-transform" />
                       </div>
                     </button>
 
@@ -260,7 +260,7 @@ export default function ProductDetailModal({
                 {/* ── Confirming (loading state for direct buy) ── */}
                 {buyStep === 'confirming' && (
                   <div className="p-6 bg-stone-50 flex flex-col items-center gap-3">
-                    <Loader2 className="w-8 h-8 animate-spin text-[#7BAE7F]" />
+                    <Loader2 className="w-8 h-8 animate-spin text-[#FB9B8F]" />
                     <p className="text-sm font-medium text-stone-600">Placing your order...</p>
                   </div>
                 )}
@@ -283,14 +283,14 @@ export default function ProductDetailModal({
                           value={offerAmount}
                           onChange={(e) => setOfferAmount(e.target.value)}
                           placeholder={String(Math.round(product.price * 0.85))}
-                          className="w-full pl-8 pr-4 py-2.5 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 text-sm"
+                          className="w-full pl-8 pr-4 py-2.5 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 text-sm"
                           min="1"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={submitting || !offerAmount}
-                        className="px-6 py-2.5 bg-[#7BAE7F] text-white font-semibold rounded-lg hover:bg-[#6a9d6e] transition-colors flex items-center gap-1 disabled:opacity-50"
+                        className="px-6 py-2.5 bg-[#FB9B8F] text-[#4A4A4A] font-semibold rounded-lg hover:bg-[#FDC3A1] transition-colors flex items-center gap-1 disabled:opacity-50"
                       >
                         {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Send<ChevronRight className="w-4 h-4" /></>}
                       </button>
@@ -308,7 +308,7 @@ export default function ProductDetailModal({
                         </div>
                         <div className="border-t border-amber-200 pt-1 flex justify-between text-xs">
                           <span className="font-semibold text-stone-700">You'll pay</span>
-                          <span className="font-bold text-[#5a9060]">{formatRs(buyerTotal(parseFloat(offerAmount)))}</span>
+                          <span className="font-bold text-[#F57799]">{formatRs(buyerTotal(parseFloat(offerAmount)))}</span>
                         </div>
                       </div>
                     )}

@@ -22,7 +22,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-16 bg-gradient-to-br from-[#7BAE7F] to-[#4a7a4e] relative overflow-hidden">
+    <section className="py-16 bg-gradient-to-br from-[#FB9B8F] to-[#FB9B8F] relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-white/5 rounded-full translate-x-1/3 translate-y-1/3" />
@@ -41,7 +41,7 @@ export default function Newsletter() {
           {subscribed ? (
             <div className="flex items-center justify-center gap-3 bg-white/15 backdrop-blur-md rounded-2xl p-6 max-w-md mx-auto">
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center flex-shrink-0">
-                <Check className="w-5 h-5 text-[#5a9060]" />
+                <Check className="w-5 h-5 text-[#F57799]" />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-white">You're subscribed!</p>

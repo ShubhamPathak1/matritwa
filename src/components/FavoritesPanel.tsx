@@ -60,7 +60,7 @@ export default function FavoritesPanel({
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center h-full">
-              <Loader2 className="w-6 h-6 text-[#7BAE7F] animate-spin" />
+              <Loader2 className="w-6 h-6 text-[#FB9B8F] animate-spin" />
             </div>
           ) : favoriteProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-8">
@@ -78,15 +78,15 @@ export default function FavoritesPanel({
                     <img src={product.image_url} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   </button>
                   <div className="flex-1 min-w-0">
-                    <button onClick={() => onViewProduct(product)} className="text-sm font-semibold text-stone-800 hover:text-[#5a9060] transition-colors text-left line-clamp-2">
+                    <button onClick={() => onViewProduct(product)} className="text-sm font-semibold text-stone-800 hover:text-[#F57799] transition-colors text-left line-clamp-2">
                       {product.title}
                     </button>
                     <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-base font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+                      <span className="text-base font-bold text-[#F57799]">{formatRs(buyerTotal(product.price))}</span>
                       <span className="text-xs text-stone-400 line-through">{formatRs(product.original_price)}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
-                      <button onClick={() => onMessageSeller(product)} className="flex items-center gap-1 px-3 py-1.5 bg-[#7BAE7F] text-white text-xs font-medium rounded-lg hover:bg-[#6a9d6e] transition-colors">
+                      <button onClick={() => onMessageSeller(product)} className="flex items-center gap-1 px-3 py-1.5 bg-[#FB9B8F] text-[#4A4A4A] text-xs font-medium rounded-lg hover:bg-[#FDC3A1] transition-colors">
                         <MessageCircle className="w-3 h-3" />Message
                       </button>
                       <button onClick={() => onRemoveFavorite(product.id)} className="flex items-center gap-1 px-3 py-1.5 bg-white text-stone-500 text-xs font-medium rounded-lg border border-stone-200 hover:bg-rose-50 hover:text-rose-500 hover:border-rose-200 transition-colors">

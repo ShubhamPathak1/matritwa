@@ -21,8 +21,8 @@ export default function HowItWorks() {
       icon: <MessageCircle className="w-7 h-7" />,
       title: 'Connect & Chat',
       description: 'Message buyers directly, answer questions, and arrange safe meetups or shipping.',
-      color: 'from-[#7BAE7F] to-[#5a9060]',
-      bg: 'bg-emerald-50',
+      color: 'from-[#FB9B8F] to-[#F57799]',
+      bg: 'bg-aama-50',
     },
     {
       icon: <Heart className="w-7 h-7" />,
@@ -37,10 +37,10 @@ export default function HowItWorks() {
     <section className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <span className="inline-block px-4 py-1.5 bg-[#7BAE7F]/10 text-[#5a9060] text-sm font-semibold rounded-full mb-3">
+          <span className="inline-block px-4 py-1.5 bg-[#FB9B8F]/10 text-[#F57799] text-sm font-semibold rounded-full mb-3">
             Simple & Safe
           </span>
-          <h2 className="text-3xl font-bold text-stone-800 mb-3">How TinyTrade Works</h2>
+          <h2 className="text-3xl font-bold text-stone-800 mb-3">How Matritwa Works</h2>
           <p className="text-stone-500 max-w-md mx-auto">
             Buy and sell baby items in just a few simple steps. It's easy, safe, and sustainable.
           </p>

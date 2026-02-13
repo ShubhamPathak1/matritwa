@@ -90,7 +90,7 @@ export default function ProductGrid({
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                 showFilters || activeFilters.length > 0
-                  ? 'bg-[#7BAE7F] text-white border-[#7BAE7F]'
+                  ? 'bg-[#FB9B8F] text-[#4A4A4A] border-[#FB9B8F]'
                   : 'bg-white text-stone-700 border-stone-200 hover:border-stone-300'
               }`}
             >
@@ -107,7 +107,7 @@ export default function ProductGrid({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-white border border-stone-200 rounded-xl px-4 py-2.5 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 cursor-pointer"
+                className="appearance-none bg-white border border-stone-200 rounded-xl px-4 py-2.5 pr-10 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 cursor-pointer"
               >
                 <option value="newest">Newest First</option>
                 <option value="price-low">Price: Low to High</option>
@@ -128,7 +128,7 @@ export default function ProductGrid({
                   <button
                     onClick={() => setConditionFilter('all')}
                     className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                      conditionFilter === 'all' ? 'bg-[#7BAE7F] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                      conditionFilter === 'all' ? 'bg-[#FB9B8F] text-[#4A4A4A]' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                     }`}
                   >
                     All
@@ -138,7 +138,7 @@ export default function ProductGrid({
                       key={c}
                       onClick={() => setConditionFilter(conditionFilter === c ? 'all' : c)}
                       className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                        conditionFilter === c ? 'bg-[#7BAE7F] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                        conditionFilter === c ? 'bg-[#FB9B8F] text-[#4A4A4A]' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                       }`}
                     >
                       {c}
@@ -161,7 +161,7 @@ export default function ProductGrid({
                       key={p.value}
                       onClick={() => setPriceRange(priceRange === p.value ? 'all' : p.value)}
                       className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                        priceRange === p.value ? 'bg-[#7BAE7F] text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                        priceRange === p.value ? 'bg-[#FB9B8F] text-[#4A4A4A]' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                       }`}
                     >
                       {p.label}
@@ -177,14 +177,14 @@ export default function ProductGrid({
         {activeFilters.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-6">
             {activeFilters.map((filter) => (
-              <span key={filter} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7BAE7F]/10 text-[#5a9060] text-sm font-medium rounded-full">
+              <span key={filter} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FB9B8F]/10 text-[#F57799] text-sm font-medium rounded-full">
                 {filter}
                 <button
                   onClick={() => {
                     if (conditions.includes(filter as any)) setConditionFilter('all');
                     else setPriceRange('all');
                   }}
-                  className="hover:bg-[#7BAE7F]/20 rounded-full p-0.5"
+                  className="hover:bg-[#FB9B8F]/20 rounded-full p-0.5"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -202,7 +202,7 @@ export default function ProductGrid({
         {/* Grid */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-[#7BAE7F] animate-spin mb-3" />
+            <Loader2 className="w-8 h-8 text-[#FB9B8F] animate-spin mb-3" />
             <p className="text-stone-500">Loading listings...</p>
           </div>
         ) : products.length > 0 ? (
@@ -226,7 +226,7 @@ export default function ProductGrid({
             <p className="text-stone-500 mb-4">Try adjusting your filters or search terms</p>
             <button
               onClick={() => { setConditionFilter('all'); setPriceRange('all'); }}
-              className="px-6 py-2.5 bg-[#7BAE7F] text-white rounded-xl font-medium hover:bg-[#6a9d6e] transition-colors"
+              className="px-6 py-2.5 bg-[#FB9B8F] text-[#4A4A4A] rounded-xl font-medium hover:bg-[#FDC3A1] transition-colors"
             >
               Reset Filters
             </button>

@@ -210,7 +210,7 @@ export async function registerUser(name: string, email: string, password: string
       email: email.toLowerCase(),
       password_hash: password, // In production, hash this server-side
       mom_since: momSince || new Date().getFullYear(),
-      avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=7BAE7F`,
+      avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=FB9B8F`,
     })
     .select()
     .single();
@@ -229,6 +229,14 @@ export async function loginUser(email: string, password: string) {
 
   if (error) throw error;
   if (!data) throw new Error('Invalid email or password');
+
+  // Auto-fix old green avatar
+  if (data.avatar_url?.includes('backgroundColor=7BAE7F')) {
+    const newUrl = data.avatar_url.replace('backgroundColor=7BAE7F', 'backgroundColor=FB9B8F');
+    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', data.id);
+    data.avatar_url = newUrl;
+  }
+
   return data as DbProfile;
 }
 
@@ -239,6 +247,14 @@ export async function fetchProfile(id: string) {
     .eq('id', id)
     .single();
   if (error) throw error;
+
+  // Auto-fix old green avatar
+  if (data.avatar_url?.includes('backgroundColor=7BAE7F')) {
+    const newUrl = data.avatar_url.replace('backgroundColor=7BAE7F', 'backgroundColor=FB9B8F');
+    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', data.id);
+    data.avatar_url = newUrl;
+  }
+
   return data as DbProfile;
 }
 

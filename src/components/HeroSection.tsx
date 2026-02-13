@@ -26,8 +26,8 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
           alt="Cozy nursery"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2d4a30]/90 via-[#2d4a30]/70 to-[#2d4a30]/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2d4a30]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F57799]/90 via-[#F57799]/70 to-[#F57799]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#F57799]/60 to-transparent" />
       </div>
 
       {/* Content */}
@@ -68,7 +68,7 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
               </div>
               <button
                 type="submit"
-                className="px-6 sm:px-8 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold hover:shadow-lg transition-all active:scale-95 flex items-center gap-2"
+                className="px-6 sm:px-8 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold hover:shadow-lg transition-all active:scale-95 flex items-center gap-2"
               >
                 <span className="hidden sm:inline">Search</span>
                 <ArrowRight className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
           <div className="flex flex-wrap gap-3">
             <button
               onClick={onBrowse}
-              className="px-6 py-3 bg-white text-[#2d4a30] font-semibold rounded-xl hover:bg-white/90 transition-all shadow-lg active:scale-95"
+              className="px-6 py-3 bg-white text-[#F57799] font-semibold rounded-xl hover:bg-white/90 transition-all shadow-lg active:scale-95"
             >
               Browse Items
             </button>

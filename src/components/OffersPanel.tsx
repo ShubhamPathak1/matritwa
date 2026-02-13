@@ -31,8 +31,8 @@ const statusConfig: Record<string, { label: string; color: string; bg: string; i
   },
   accepted: {
     label: 'Accepted',
-    color: 'text-emerald-700',
-    bg: 'bg-emerald-50 border-emerald-200',
+    color: 'text-aama-700',
+    bg: 'bg-aama-50 border-aama-200',
     icon: <Check className="w-3.5 h-3.5" />,
   },
   rejected: {
@@ -93,7 +93,7 @@ export default function OffersPanel() {
         className="w-full flex items-center justify-between px-6 py-4 border-b border-stone-100 hover:bg-stone-50/50 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="text-[#7BAE7F]"><Tag className="w-4 h-4" /></span>
+          <span className="text-[#FB9B8F]"><Tag className="w-4 h-4" /></span>
           <span className="font-semibold text-sm text-stone-800">Buyer Requests</span>
           {pendingCount > 0 && (
             <span className="ml-1 px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full">
@@ -115,7 +115,7 @@ export default function OffersPanel() {
                   onClick={() => setFilter(f)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                     filter === f
-                      ? 'bg-[#7BAE7F]/10 text-[#5a9060] font-semibold'
+                      ? 'bg-[#FB9B8F]/10 text-[#F57799] font-semibold'
                       : 'text-stone-400 hover:text-stone-600 hover:bg-stone-50'
                   }`}
                 >
@@ -128,7 +128,7 @@ export default function OffersPanel() {
           <div className="px-6 pb-5">
             {loading ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="w-6 h-6 animate-spin text-[#7BAE7F]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#FB9B8F]" />
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-10">
@@ -196,7 +196,7 @@ export default function OffersPanel() {
                           <div className="mt-2.5 space-y-1.5">
                             <div className="flex items-center gap-3">
                               <div className="flex items-center gap-1">
-                                <DollarSign className="w-3.5 h-3.5 text-[#7BAE7F]" />
+                                <DollarSign className="w-3.5 h-3.5 text-[#FB9B8F]" />
                                 <span className="text-base font-bold text-stone-800">
                                   {formatRs(offer.amount)}
                                 </span>
@@ -208,7 +208,7 @@ export default function OffersPanel() {
                               )}
                               {offer.product && (
                                 <span className={`text-xs font-medium ${
-                                  offer.amount >= offer.product.price ? 'text-emerald-600' : 'text-amber-600'
+                                  offer.amount >= offer.product.price ? 'text-aama-600' : 'text-amber-600'
                                 }`}>
                                   {offer.amount >= offer.product.price
                                     ? '↑ At or above asking'
@@ -220,7 +220,7 @@ export default function OffersPanel() {
                             <div className="flex items-center gap-2 text-xs text-stone-400">
                               <span>Fee: −{formatRs(sellerFee(offer.amount))}</span>
                               <span className="text-stone-200">·</span>
-                              <span className="font-medium text-[#5a9060]">You receive: {formatRs(sellerReceives(offer.amount))}</span>
+                              <span className="font-medium text-[#F57799]">You receive: {formatRs(sellerReceives(offer.amount))}</span>
                             </div>
                           </div>
 
@@ -230,7 +230,7 @@ export default function OffersPanel() {
                               <button
                                 onClick={() => handleAction(offer.id, 'accepted')}
                                 disabled={isActioning}
-                                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] rounded-lg hover:shadow-md transition-all disabled:opacity-50"
+                                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#FB9B8F] to-[#F57799] rounded-lg hover:shadow-md transition-all disabled:opacity-50"
                               >
                                 {isActioning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                                 Accept
@@ -248,11 +248,11 @@ export default function OffersPanel() {
 
                           {/* Shipment banner for accepted offers */}
                           {offer.status === 'accepted' && (
-                            <div className="mt-3 flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg">
-                              <Truck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                            <div className="mt-3 flex items-center gap-2 p-2.5 bg-aama-50 border border-aama-200 rounded-lg">
+                              <Truck className="w-4 h-4 text-aama-600 flex-shrink-0" />
                               <div>
-                                <p className="text-xs font-semibold text-emerald-700">Prepare your item for shipment</p>
-                                <p className="text-[11px] text-emerald-600 mt-0.5">Pack the item and coordinate delivery with the buyer.</p>
+                                <p className="text-xs font-semibold text-aama-700">Prepare your item for shipment</p>
+                                <p className="text-[11px] text-aama-600 mt-0.5">Pack the item and coordinate delivery with the buyer.</p>
                               </div>
                             </div>
                           )}

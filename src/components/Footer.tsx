@@ -48,10 +48,10 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
           {/* Brand */}
           <div className="col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-gradient-to-br from-[#7BAE7F] to-[#5a9060] rounded-xl flex items-center justify-center">
+              <div className="w-9 h-9 bg-gradient-to-br from-[#FB9B8F] to-[#F57799] rounded-xl flex items-center justify-center">
                 <ShoppingBag className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">TinyTrade</span>
+              <span className="text-xl font-bold text-white">Matritwa</span>
             </div>
             <p className="text-sm text-stone-400 leading-relaxed mb-5 max-w-xs">
               The trusted marketplace where moms buy and sell gently used baby items. Sustainable, affordable, and community-driven.
@@ -60,7 +60,7 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
               {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
                 <button
                   key={i}
-                  className="w-9 h-9 bg-stone-800 hover:bg-[#7BAE7F] rounded-lg flex items-center justify-center transition-colors group"
+                  className="w-9 h-9 bg-stone-800 hover:bg-[#FB9B8F] rounded-lg flex items-center justify-center transition-colors group"
                 >
                   <Icon className="w-4 h-4 text-stone-400 group-hover:text-white transition-colors" />
                 </button>
@@ -77,7 +77,7 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
                   <li key={link.label}>
                     <button
                       onClick={link.action}
-                      className="text-sm text-stone-400 hover:text-[#7BAE7F] transition-colors"
+                      className="text-sm text-stone-400 hover:text-[#FB9B8F] transition-colors"
                     >
                       {link.label}
                     </button>
@@ -93,7 +93,7 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
       <div className="border-t border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-stone-500">
-            &copy; {currentYear} TinyTrade. All rights reserved.
+            &copy; {currentYear} Matritwa. All rights reserved.
           </p>
           <div className="flex gap-5 text-xs text-stone-500">
             <button className="hover:text-stone-300 transition-colors">Privacy Policy</button>

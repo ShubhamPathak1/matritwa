@@ -14,8 +14,8 @@ export default function TrustBadges() {
       icon: <RefreshCw className="w-6 h-6" />,
       title: 'Quality Guaranteed',
       description: 'Every item is honestly described with condition ratings',
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-50',
+      color: 'text-aama-500',
+      bg: 'bg-aama-50',
     },
     {
       icon: <Users className="w-6 h-6" />,
@@ -28,8 +28,8 @@ export default function TrustBadges() {
       icon: <Leaf className="w-6 h-6" />,
       title: 'Eco-Friendly',
       description: 'Reduce waste by giving baby items a second life',
-      color: 'text-[#7BAE7F]',
-      bg: 'bg-emerald-50',
+      color: 'text-[#FB9B8F]',
+      bg: 'bg-aama-50',
     },
   ];
 

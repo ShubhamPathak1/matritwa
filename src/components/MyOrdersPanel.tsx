@@ -27,8 +27,8 @@ const statusConfig: Record<string, { label: string; color: string; bg: string; i
   },
   accepted: {
     label: 'Accepted',
-    color: 'text-emerald-700',
-    bg: 'bg-emerald-50 border-emerald-200',
+    color: 'text-aama-700',
+    bg: 'bg-aama-50 border-aama-200',
     icon: <Check className="w-3.5 h-3.5" />,
   },
   rejected: {
@@ -76,7 +76,7 @@ export default function MyOrdersPanel() {
         className="w-full flex items-center justify-between px-6 py-4 border-b border-stone-100 hover:bg-stone-50/50 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="text-[#7BAE7F]"><ShoppingBag className="w-4 h-4" /></span>
+          <span className="text-[#FB9B8F]"><ShoppingBag className="w-4 h-4" /></span>
           <span className="font-semibold text-sm text-stone-800">My Orders</span>
           {activeCount > 0 && (
             <span className="ml-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">
@@ -100,7 +100,7 @@ export default function MyOrdersPanel() {
                     onClick={() => setFilter(f)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                       filter === f
-                        ? 'bg-[#7BAE7F]/10 text-[#5a9060] font-semibold'
+                        ? 'bg-[#FB9B8F]/10 text-[#F57799] font-semibold'
                         : 'text-stone-400 hover:text-stone-600 hover:bg-stone-50'
                     }`}
                   >
@@ -114,7 +114,7 @@ export default function MyOrdersPanel() {
           <div className="px-6 pb-5">
             {loading ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="w-6 h-6 animate-spin text-[#7BAE7F]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[#FB9B8F]" />
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-10">
@@ -191,11 +191,11 @@ export default function MyOrdersPanel() {
                           )}
 
                           {order.status === 'accepted' && (
-                            <div className="mt-3 flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg">
-                              <Truck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                            <div className="mt-3 flex items-center gap-2 p-2.5 bg-aama-50 border border-aama-200 rounded-lg">
+                              <Truck className="w-4 h-4 text-aama-600 flex-shrink-0" />
                               <div>
-                                <p className="text-xs font-semibold text-emerald-700">Your item is underway!</p>
-                                <p className="text-[11px] text-emerald-600 mt-0.5">The seller is preparing your item for delivery.</p>
+                                <p className="text-xs font-semibold text-aama-700">Your item is underway!</p>
+                                <p className="text-[11px] text-aama-600 mt-0.5">The seller is preparing your item for delivery.</p>
                               </div>
                             </div>
                           )}

@@ -184,7 +184,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#f0f7f0] via-white to-[#fdf2f8]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#FFF7CD] via-white to-[#fdf2f8]">
       <div className="w-full max-w-lg mx-4">
         {/* Progress bar */}
         <div className="mb-8">
@@ -192,13 +192,13 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
             <span className="text-sm font-medium text-stone-500">
               Question {currentIndex + 1} of {activeQuestions.length}
             </span>
-            <span className="text-sm font-medium text-[#7BAE7F]">
+            <span className="text-sm font-medium text-[#FB9B8F]">
               {Math.round(progress)}%
             </span>
           </div>
           <div className="h-2 bg-stone-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] rounded-full transition-all duration-500 ease-out"
+              className="h-full bg-gradient-to-r from-[#FB9B8F] to-[#F57799] rounded-full transition-all duration-500 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -222,7 +222,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
           className="bg-white rounded-3xl shadow-xl shadow-stone-200/50 border border-stone-100 p-8 animate-slide-up"
         >
           {/* Icon */}
-          <div className="w-14 h-14 bg-gradient-to-br from-[#7BAE7F]/20 to-[#7BAE7F]/5 rounded-2xl flex items-center justify-center text-[#5a9060] mb-5">
+          <div className="w-14 h-14 bg-gradient-to-br from-[#FB9B8F]/20 to-[#FB9B8F]/5 rounded-2xl flex items-center justify-center text-[#F57799] mb-5">
             {current.icon}
           </div>
 
@@ -237,7 +237,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
               value={(answers[current.id] as string) || ''}
               onChange={(e) => setValue(e.target.value)}
               placeholder="Type your answer..."
-              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all"
+              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 focus:border-[#FB9B8F] transition-all"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && canProceed() && handleNext()}
             />
@@ -248,7 +248,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
               type="date"
               value={(answers[current.id] as string) || ''}
               onChange={(e) => setValue(e.target.value)}
-              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all"
+              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 focus:border-[#FB9B8F] transition-all"
               autoFocus
             />
           )}
@@ -259,7 +259,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
               value={(answers[current.id] as string) || ''}
               onChange={(e) => setValue(e.target.value)}
               placeholder="Enter number..."
-              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all"
+              className="w-full px-4 py-3.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 focus:border-[#FB9B8F] transition-all"
               autoFocus
               onKeyDown={(e) => e.key === 'Enter' && canProceed() && handleNext()}
             />
@@ -273,7 +273,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
                   onClick={() => setValue(opt)}
                   className={`px-4 py-3 rounded-xl text-sm font-medium border-2 transition-all ${
                     answers[current.id] === opt
-                      ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                      ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                       : 'border-stone-200 text-stone-600 hover:border-stone-300 hover:bg-stone-50'
                   }`}
                 >
@@ -293,7 +293,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
                     onClick={() => toggleMulti(opt)}
                     className={`px-4 py-3 rounded-xl text-sm font-medium border-2 transition-all ${
                       selected
-                        ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                        ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                         : 'border-stone-200 text-stone-600 hover:border-stone-300 hover:bg-stone-50'
                     }`}
                   >
@@ -319,7 +319,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
           <button
             onClick={handleNext}
             disabled={!canProceed() || loading}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#7BAE7F]/25 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#FB9B8F]/25 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {isLast ? 'Complete Setup' : 'Continue'}
