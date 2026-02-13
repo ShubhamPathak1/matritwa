@@ -89,7 +89,7 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
           </div>
 
           {/* Stats */}
-          <div className="flex gap-8 mt-10">
+          {/* <div className="flex gap-8 mt-10">
             {[
               { value: '50K+', label: 'Items Listed' },
               { value: '10K+', label: 'Happy Moms' },
@@ -100,7 +100,7 @@ export default function HeroSection({ onSearch, onBrowse, onSell }: HeroSectionP
                 <div className="text-sm text-white/60">{stat.label}</div>
               </div>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
     </section>
