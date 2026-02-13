@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Heart, MessageCircle, Plus, User, Menu, X, ShoppingBag, LogOut, HeartPulse, Store, Tag } from 'lucide-react';
+import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchPendingOfferCount } from '@/lib/database';
+import { fetchUserListings } from '@/lib/database';
 import type { AppMode } from './AppLayout';
 
 interface NavbarProps {
@@ -26,11 +26,11 @@ export default function Navbar({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [pendingOffers, setPendingOffers] = useState(0);
+  const [listingCount, setListingCount] = useState(0);
 
   useEffect(() => {
     if (user) {
-      fetchPendingOfferCount(user.id).then(setPendingOffers).catch(console.error);
+      fetchUserListings(user.id).then((items) => setListingCount(items.filter(p => !p.is_sold).length)).catch(console.error);
     }
   }, [user]);
 
@@ -38,11 +38,9 @@ export default function Navbar({
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-9 h-9 bg-gradient-to-br from-[#7BAE7F] to-[#5a9060] rounded-xl flex items-center justify-center shadow-sm">
-              <ShoppingBag className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-[#5a9060] to-[#7BAE7F] bg-clip-text text-transparent">Matritwa</span>
+          <div className="flex items-center gap-2 flex-shrink-0 cursor-pointer" onClick={() => navigate('/')}>
+            <img src="/matritwa-logo.png" alt="Matritwa" className="w-9 h-9 rounded-xl object-contain" />
+            <span className="text-xl font-bold bg-gradient-to-r from-[#F57799] to-[#FB9B8F] bg-clip-text text-transparent">Matritwa</span>
           </div>
 
           {/* Mode Toggle */}
@@ -52,7 +50,7 @@ export default function Navbar({
                 onClick={() => onModeChange('care')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   mode === 'care'
-                    ? 'bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-700'
                 }`}
               >
@@ -63,7 +61,7 @@ export default function Navbar({
                 onClick={() => onModeChange('marketplace')}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   mode === 'marketplace'
-                    ? 'bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-700'
                 }`}
               >
@@ -76,7 +74,7 @@ export default function Navbar({
           <div className="hidden md:flex flex-1 max-w-xl mx-8">
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-              <input type="text" placeholder="Search baby clothes, toys, gear..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all placeholder:text-stone-400" />
+              <input type="text" placeholder="Search baby clothes, toys, gear..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 focus:border-[#FB9B8F] transition-all placeholder:text-stone-400" />
             </div>
           </div>
 
@@ -86,17 +84,17 @@ export default function Navbar({
               {favoritesCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{favoritesCount}</span>}
             </button>
             <button onClick={onOpenChat} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Messages">
-              <MessageCircle className="w-5 h-5 text-stone-500 group-hover:text-[#7BAE7F] transition-colors" />
-              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#7BAE7F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
+              <MessageCircle className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
+              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#FB9B8F] text-[#4A4A4A] text-[10px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
             </button>
-            <button onClick={onOpenListing} className="ml-2 flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white text-sm font-semibold rounded-full hover:shadow-lg hover:shadow-[#7BAE7F]/25 transition-all active:scale-95">
+            <button onClick={onOpenListing} className="ml-2 flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white text-sm font-semibold rounded-full hover:shadow-lg hover:shadow-[#FB9B8F]/25 transition-all active:scale-95">
               <Plus className="w-4 h-4" />Sell Item
             </button>
             {user ? (
               <div className="ml-1 flex items-center gap-2">
-                <button onClick={() => navigate('/profile')} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Offers">
-                  <Tag className="w-5 h-5 text-stone-500 group-hover:text-[#7BAE7F] transition-colors" />
-                  {pendingOffers > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{pendingOffers}</span>}
+                <button onClick={() => navigate('/my-marketplace')} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="My Listings">
+                  <Package className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
+                  {listingCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#FB9B8F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{listingCount}</span>}
                 </button>
                 <button onClick={() => navigate('/profile')} className="flex items-center gap-2 px-3 py-1.5 bg-stone-50 rounded-full border border-stone-200 hover:bg-stone-100 transition-colors" title="View Profile">
                   <img src={user.avatar_url} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
@@ -116,7 +114,7 @@ export default function Navbar({
           <div className="flex md:hidden items-center gap-2">
             <button onClick={onOpenChat} className="relative p-2 rounded-lg hover:bg-stone-100">
               <MessageCircle className="w-5 h-5 text-stone-500" />
-              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#7BAE7F] text-white text-[9px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
+              {unreadMessages > 0 && <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#FB9B8F] text-[#4A4A4A] text-[9px] font-bold rounded-full flex items-center justify-center">{unreadMessages}</span>}
             </button>
             <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg hover:bg-stone-100">
               {mobileMenuOpen ? <X className="w-5 h-5 text-stone-600" /> : <Menu className="w-5 h-5 text-stone-600" />}
@@ -127,7 +125,7 @@ export default function Navbar({
         <div className="md:hidden pb-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-            <input type="text" placeholder="Search baby items..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 focus:border-[#7BAE7F] transition-all" />
+            <input type="text" placeholder="Search baby items..." value={searchQuery} onChange={(e) => onSearch(e.target.value)} className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 focus:border-[#FB9B8F] transition-all" />
           </div>
         </div>
       </div>
@@ -142,7 +140,7 @@ export default function Navbar({
                   onClick={() => { onModeChange('care'); setMobileMenuOpen(false); }}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                     mode === 'care'
-                      ? 'bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white shadow-sm'
                       : 'text-stone-500'
                   }`}
                 >
@@ -153,7 +151,7 @@ export default function Navbar({
                   onClick={() => { onModeChange('marketplace'); setMobileMenuOpen(false); }}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                     mode === 'marketplace'
-                      ? 'bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white shadow-sm'
                       : 'text-stone-500'
                   }`}
                 >
@@ -176,13 +174,13 @@ export default function Navbar({
               {favoritesCount > 0 && <span className="ml-auto bg-rose-100 text-rose-600 text-xs font-bold px-2 py-0.5 rounded-full">{favoritesCount}</span>}
             </button>
             {user && (
-              <button onClick={() => { navigate('/profile'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
-                <Tag className="w-5 h-5 text-amber-500" /><span className="text-sm font-medium text-stone-700">Offers</span>
-                {pendingOffers > 0 && <span className="ml-auto bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full">{pendingOffers}</span>}
+              <button onClick={() => { navigate('/my-marketplace'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+                <Package className="w-5 h-5 text-[#FB9B8F]" /><span className="text-sm font-medium text-stone-700">My Listings</span>
+                {listingCount > 0 && <span className="ml-auto bg-[#FB9B8F]/10 text-[#F57799] text-xs font-bold px-2 py-0.5 rounded-full">{listingCount}</span>}
               </button>
             )}
             <button onClick={() => { onOpenListing(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
-              <Plus className="w-5 h-5 text-[#7BAE7F]" /><span className="text-sm font-medium text-stone-700">Sell an Item</span>
+              <Plus className="w-5 h-5 text-[#FB9B8F]" /><span className="text-sm font-medium text-stone-700">Sell an Item</span>
             </button>
             {user ? (
               <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">

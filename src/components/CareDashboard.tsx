@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Heart, Baby, Calendar, Activity, Stethoscope, Bell,
-  BookOpen, MessageCircle, TrendingUp, Sun, Moon, Cloud,
+  MessageCircle, TrendingUp, Sun, Moon, Cloud,
   Droplets, Thermometer, Clock, ChevronRight, Sparkles,
   Shield, Siren,
 } from 'lucide-react';
@@ -10,6 +10,8 @@ import { DbHealthProfile, fetchHealthProfile } from '@/lib/database';
 import AppointmentTracker from './AppointmentTracker';
 import VaccineTracker from './VaccineTracker';
 import EmergencyAlert from './EmergencyAlert';
+import SymptomLogger from './SymptomLogger';
+import HealthRecords from './HealthRecords';
 import AamaChatBot from './AamaChatBot';
 
 function getWeeksSince(dateStr: string): number {
@@ -56,7 +58,7 @@ function getTipsForStage(stage: string, healthProfile: DbHealthProfile | null): 
       title: 'Nutrition Tip',
       body: 'Include iron-rich foods like spinach and lentils in your diet.',
       icon: <Droplets className="w-5 h-5" />,
-      color: 'from-green-500/10 to-emerald-500/5 text-green-600',
+      color: 'from-aama/10 to-aama/5 text-aama',
     });
     tips.push({
       title: 'Exercise Reminder',
@@ -91,11 +93,10 @@ function getTipsForStage(stage: string, healthProfile: DbHealthProfile | null): 
 
 const quickActions = [
   { id: 'appointments', label: 'Appointments', icon: <Calendar className="w-5 h-5" />, color: 'bg-sky-100 text-sky-600' },
-  { id: 'vaccines', label: 'Vaccines', icon: <Shield className="w-5 h-5" />, color: 'bg-emerald-100 text-emerald-600' },
+  { id: 'vaccines', label: 'Vaccines', icon: <Shield className="w-5 h-5" />, color: 'bg-aama-100 text-aama-600' },
   { id: 'emergency', label: 'Emergency', icon: <Siren className="w-5 h-5" />, color: 'bg-red-100 text-red-600' },
   { id: 'log', label: 'Log Symptoms', icon: <Activity className="w-5 h-5" />, color: 'bg-pink-100 text-pink-600' },
   { id: 'records', label: 'Health Records', icon: <Stethoscope className="w-5 h-5" />, color: 'bg-violet-100 text-violet-600' },
-  { id: 'resources', label: 'Resources', icon: <BookOpen className="w-5 h-5" />, color: 'bg-amber-100 text-amber-600' },
 ];
 
 const milestones = [
@@ -124,7 +125,7 @@ export default function CareDashboard() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-[#7BAE7F] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-3 border-[#FB9B8F] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -135,7 +136,7 @@ export default function CareDashboard() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       {/* Greeting */}
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex items-center gap-2 mb-1">
           {greeting.icon}
           <span className="text-sm font-medium text-stone-500">{greeting.text}</span>
@@ -151,17 +152,70 @@ export default function CareDashboard() {
         </p>
       </div>
 
+      {/* Quick Actions — PRIMARY FEATURE */}
+      <div className="mb-8">
+        <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-[#FB9B8F]" />
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          {quickActions.map((action) => (
+            <button
+              key={action.id}
+              onClick={() => setActiveSection(activeSection === action.id ? null : action.id)}
+              className={`flex flex-col items-center gap-3 p-5 rounded-2xl border-2 transition-all group ${
+                activeSection === action.id
+                  ? 'bg-[#FB9B8F]/10 border-[#FB9B8F]/40 shadow-lg shadow-[#FB9B8F]/10 scale-[1.02]'
+                  : 'bg-white border-stone-100 hover:border-[#FB9B8F]/30 hover:shadow-lg hover:shadow-[#FB9B8F]/10 hover:scale-[1.02]'
+              }`}
+            >
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${action.color} group-hover:scale-110 transition-transform`}>
+                {React.cloneElement(action.icon as React.ReactElement, { className: 'w-6 h-6' })}
+              </div>
+              <span className="text-sm font-semibold text-stone-700">{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Active Sections */}
+      {activeSection === 'appointments' && (
+        <div className="mb-8 animate-fade-in">
+          <AppointmentTracker />
+        </div>
+      )}
+      {activeSection === 'vaccines' && (
+        <div className="mb-8 animate-fade-in">
+          <VaccineTracker />
+        </div>
+      )}
+      {activeSection === 'emergency' && (
+        <div className="mb-8 animate-fade-in">
+          <EmergencyAlert />
+        </div>
+      )}
+      {activeSection === 'log' && (
+        <div className="mb-8 animate-fade-in">
+          <SymptomLogger />
+        </div>
+      )}
+      {activeSection === 'records' && (
+        <div className="mb-8 animate-fade-in">
+          <HealthRecords />
+        </div>
+      )}
+
       {/* Health Summary Card */}
-      <div className="bg-gradient-to-br from-[#7BAE7F]/10 via-white to-pink-50 rounded-3xl border border-[#7BAE7F]/20 p-6 mb-8">
+      <div className="bg-gradient-to-br from-[#FB9B8F]/10 via-white to-pink-50 rounded-3xl border border-[#FB9B8F]/20 p-6 mb-8">
         <div className="flex items-start justify-between mb-4">
           <div>
             <h2 className="text-lg font-bold text-stone-800 flex items-center gap-2">
-              <Heart className="w-5 h-5 text-[#7BAE7F]" />
+              <Heart className="w-5 h-5 text-[#FB9B8F]" />
               Health Overview
             </h2>
             <p className="text-sm text-stone-500 mt-0.5">Your care profile summary</p>
           </div>
-          <span className="px-3 py-1 bg-[#7BAE7F]/10 text-[#5a9060] text-xs font-semibold rounded-full">
+          <span className="px-3 py-1 bg-[#FB9B8F]/10 text-[#F57799] text-xs font-semibold rounded-full">
             {healthProfile?.stage || 'Active'}
           </span>
         </div>
@@ -190,7 +244,7 @@ export default function CareDashboard() {
           )}
           {healthProfile?.hospital && (
             <div className="bg-white rounded-xl p-3 border border-stone-100">
-              <Thermometer className="w-4 h-4 text-emerald-400 mb-1" />
+              <Thermometer className="w-4 h-4 text-aama-400 mb-1" />
               <p className="text-xs text-stone-400">Hospital</p>
               <p className="text-sm font-bold text-stone-700 truncate">{healthProfile.hospital}</p>
             </div>
@@ -214,7 +268,7 @@ export default function CareDashboard() {
       {/* Quick Tips */}
       <div className="mb-8">
         <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-[#7BAE7F]" />
+          <TrendingUp className="w-5 h-5 text-[#FB9B8F]" />
           Today's Tips
         </h2>
         <div className="grid sm:grid-cols-3 gap-4">
@@ -231,58 +285,11 @@ export default function CareDashboard() {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="mb-8">
-        <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#7BAE7F]" />
-          Quick Actions
-        </h2>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-          {quickActions.map((action) => (
-            <button
-              key={action.id}
-              onClick={() => setActiveSection(activeSection === action.id ? null : action.id)}
-              className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all group ${
-                activeSection === action.id
-                  ? 'bg-[#7BAE7F]/10 border-[#7BAE7F]/30 shadow-md'
-                  : 'bg-white border-stone-100 hover:border-[#7BAE7F]/30 hover:shadow-md'
-              }`}
-            >
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${action.color} group-hover:scale-110 transition-transform`}>
-                {action.icon}
-              </div>
-              <span className="text-xs font-medium text-stone-600">{action.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Active Section: Appointments */}
-      {activeSection === 'appointments' && (
-        <div className="mb-8 animate-fade-in">
-          <AppointmentTracker />
-        </div>
-      )}
-
-      {/* Active Section: Vaccines */}
-      {activeSection === 'vaccines' && (
-        <div className="mb-8 animate-fade-in">
-          <VaccineTracker />
-        </div>
-      )}
-
-      {/* Active Section: Emergency */}
-      {activeSection === 'emergency' && (
-        <div className="mb-8 animate-fade-in">
-          <EmergencyAlert />
-        </div>
-      )}
-
       {/* Milestones (for expecting moms) */}
       {healthProfile?.stage === 'Expecting' && (
         <div className="mb-8">
           <h2 className="text-lg font-bold text-stone-800 mb-4 flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-[#7BAE7F]" />
+            <Calendar className="w-5 h-5 text-[#FB9B8F]" />
             Pregnancy Milestones
           </h2>
           <div className="bg-white rounded-2xl border border-stone-100 overflow-hidden">
@@ -291,7 +298,7 @@ export default function CareDashboard() {
                 key={m.week}
                 className={`flex items-center gap-4 px-5 py-4 ${i < milestones.length - 1 ? 'border-b border-stone-100' : ''}`}
               >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${m.done ? 'bg-[#7BAE7F] text-white' : 'bg-stone-100 text-stone-400'}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${m.done ? 'bg-[#FB9B8F] text-[#4A4A4A]' : 'bg-stone-100 text-stone-400'}`}>
                   {m.done ? '✓' : (i + 1)}
                 </div>
                 <div className="flex-1">

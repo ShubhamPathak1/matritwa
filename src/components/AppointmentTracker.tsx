@@ -25,15 +25,29 @@ function isUpcoming(dateStr: string): boolean {
 }
 
 function daysUntil(dateStr: string): number {
-  const diff = new Date(dateStr).getTime() - Date.now();
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  const now = new Date();
+  const target = new Date(dateStr);
+  // Compare calendar dates only (strip time)
+  const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const targetMid = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+  return Math.round((targetMid - todayMid) / (1000 * 60 * 60 * 24));
+}
+
+/** Return the local timezone offset as a string like "+05:45" or "-04:00" */
+function getLocalTZOffset(): string {
+  const offsetMin = new Date().getTimezoneOffset(); // negative for east of UTC
+  const sign = offsetMin <= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMin);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
 }
 
 const appointmentTypes = [
   { value: 'checkup', label: 'Regular Checkup', color: 'bg-sky-100 text-sky-700 border-sky-200' },
   { value: 'ultrasound', label: 'Ultrasound', color: 'bg-violet-100 text-violet-700 border-violet-200' },
   { value: 'lab_test', label: 'Lab Test', color: 'bg-amber-100 text-amber-700 border-amber-200' },
-  { value: 'vaccination', label: 'Vaccination', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+  { value: 'vaccination', label: 'Vaccination', color: 'bg-aama-100 text-aama-700 border-aama-200' },
   { value: 'dental', label: 'Dental', color: 'bg-pink-100 text-pink-700 border-pink-200' },
   { value: 'other', label: 'Other', color: 'bg-stone-100 text-stone-700 border-stone-200' },
 ];
@@ -77,7 +91,7 @@ export default function AppointmentTracker() {
 
     setSaving(true);
     try {
-      const dateTime = `${form.appointment_date}T${form.appointment_time}:00`;
+      const dateTime = `${form.appointment_date}T${form.appointment_time}:00${getLocalTZOffset()}`;
       const appt = await createAppointment({
         user_id: user.id,
         title: form.title,
@@ -125,7 +139,7 @@ export default function AppointmentTracker() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="w-6 h-6 border-2 border-[#7BAE7F] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#FB9B8F] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -135,12 +149,12 @@ export default function AppointmentTracker() {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-lg font-bold text-stone-800 flex items-center gap-2">
-          <Stethoscope className="w-5 h-5 text-[#7BAE7F]" />
+          <Stethoscope className="w-5 h-5 text-[#FB9B8F]" />
           Doctor Appointments
         </h2>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-1.5 px-3 py-2 bg-[#7BAE7F] text-white text-xs font-semibold rounded-xl hover:bg-[#5a9060] transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 bg-[#FB9B8F] text-[#4A4A4A] text-xs font-semibold rounded-xl hover:bg-[#F57799] transition-colors"
         >
           {showForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
           {showForm ? 'Cancel' : 'Add'}
@@ -158,7 +172,7 @@ export default function AppointmentTracker() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="e.g., Monthly checkup"
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
                 required
               />
             </div>
@@ -167,7 +181,7 @@ export default function AppointmentTracker() {
               <select
                 value={form.appointment_type}
                 onChange={(e) => setForm({ ...form, appointment_type: e.target.value })}
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 bg-white"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 bg-white"
               >
                 {appointmentTypes.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
@@ -181,7 +195,7 @@ export default function AppointmentTracker() {
                 value={form.doctor_name}
                 onChange={(e) => setForm({ ...form, doctor_name: e.target.value })}
                 placeholder="Dr. name"
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
               />
             </div>
             <div>
@@ -191,7 +205,7 @@ export default function AppointmentTracker() {
                 value={form.hospital}
                 onChange={(e) => setForm({ ...form, hospital: e.target.value })}
                 placeholder="Location"
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
               />
             </div>
             <div>
@@ -200,7 +214,7 @@ export default function AppointmentTracker() {
                 type="date"
                 value={form.appointment_date}
                 onChange={(e) => setForm({ ...form, appointment_date: e.target.value })}
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
                 required
               />
             </div>
@@ -210,7 +224,7 @@ export default function AppointmentTracker() {
                 type="time"
                 value={form.appointment_time}
                 onChange={(e) => setForm({ ...form, appointment_time: e.target.value })}
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
                 required
               />
             </div>
@@ -222,13 +236,13 @@ export default function AppointmentTracker() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Any notes..."
               rows={2}
-              className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40 resize-none"
+              className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 resize-none"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold rounded-xl hover:shadow-lg transition-all disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
+            className="w-full py-2.5 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg transition-all disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Appointment
@@ -287,7 +301,7 @@ export default function AppointmentTracker() {
                   <div className="flex items-center gap-1 flex-shrink-0">
                     <button
                       onClick={() => handleComplete(appt.id)}
-                      className="p-2 rounded-lg hover:bg-emerald-50 text-stone-400 hover:text-emerald-600 transition-colors"
+                      className="p-2 rounded-lg hover:bg-aama-50 text-stone-400 hover:text-aama-600 transition-colors"
                       title="Mark as done"
                     >
                       <Check className="w-4 h-4" />
@@ -324,7 +338,7 @@ export default function AppointmentTracker() {
                   <p className="text-sm font-medium text-stone-600 line-through">{appt.title}</p>
                   <p className="text-xs text-stone-400">{formatDate(appt.appointment_date)}</p>
                 </div>
-                <span className="text-xs text-emerald-600 font-medium">✓ Done</span>
+                <span className="text-xs text-aama-600 font-medium">✓ Done</span>
               </div>
             ))}
           </div>

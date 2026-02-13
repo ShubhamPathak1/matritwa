@@ -47,8 +47,8 @@ export default function RecentlyViewed({ products, onViewProduct }: RecentlyView
               <div className="w-44 h-44 rounded-xl overflow-hidden bg-stone-100 mb-2">
                 <img src={product.image_url} alt={product.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               </div>
-              <p className="text-sm font-medium text-stone-700 truncate group-hover:text-[#5a9060] transition-colors">{product.title}</p>
-              <p className="text-sm font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</p>
+              <p className="text-sm font-medium text-stone-700 truncate group-hover:text-[#F57799] transition-colors">{product.title}</p>
+              <p className="text-sm font-bold text-[#F57799]">{formatRs(buyerTotal(product.price))}</p>
             </button>
           ))}
         </div>

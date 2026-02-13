@@ -139,7 +139,7 @@ export default function VaccineTracker() {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="w-6 h-6 border-2 border-[#7BAE7F] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#FB9B8F] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -149,12 +149,12 @@ export default function VaccineTracker() {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-lg font-bold text-stone-800 flex items-center gap-2">
-          <Shield className="w-5 h-5 text-[#7BAE7F]" />
+          <Shield className="w-5 h-5 text-[#FB9B8F]" />
           Vaccine Tracker
         </h2>
         <button
           onClick={() => setShowAddCustom(!showAddCustom)}
-          className="flex items-center gap-1.5 px-3 py-2 bg-[#7BAE7F] text-white text-xs font-semibold rounded-xl hover:bg-[#5a9060] transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 bg-[#FB9B8F] text-[#4A4A4A] text-xs font-semibold rounded-xl hover:bg-[#F57799] transition-colors"
         >
           {showAddCustom ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
           {showAddCustom ? 'Cancel' : 'Custom'}
@@ -162,19 +162,19 @@ export default function VaccineTracker() {
       </div>
 
       {/* Progress */}
-      <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl border border-emerald-100 p-5 mb-6">
+      <div className="bg-gradient-to-br from-aama/10 to-aama/20 rounded-2xl border border-aama-100 p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <p className="text-sm font-bold text-emerald-800">Immunization Progress</p>
-            <p className="text-xs text-emerald-600">{givenCount} of {totalVaccines} vaccines given</p>
+            <p className="text-sm font-bold text-aama-800">Immunization Progress</p>
+            <p className="text-xs text-aama-600">{givenCount} of {totalVaccines} vaccines given</p>
           </div>
-          <div className="w-14 h-14 rounded-full border-4 border-emerald-200 flex items-center justify-center bg-white">
-            <span className="text-sm font-bold text-emerald-700">{percentage}%</span>
+          <div className="w-14 h-14 rounded-full border-4 border-aama-200 flex items-center justify-center bg-white">
+            <span className="text-sm font-bold text-aama-700">{percentage}%</span>
           </div>
         </div>
-        <div className="h-2.5 bg-emerald-200/50 rounded-full overflow-hidden">
+        <div className="h-2.5 bg-aama-200/50 rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-green-500 rounded-full transition-all duration-700"
+            className="h-full bg-gradient-to-r from-aama to-aama/80 rounded-full transition-all duration-700"
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -191,7 +191,7 @@ export default function VaccineTracker() {
                 value={customForm.vaccine_name}
                 onChange={(e) => setCustomForm({ ...customForm, vaccine_name: e.target.value })}
                 placeholder="e.g., Flu Shot"
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
                 required
               />
             </div>
@@ -201,7 +201,7 @@ export default function VaccineTracker() {
                 type="date"
                 value={customForm.given_date}
                 onChange={(e) => setCustomForm({ ...customForm, given_date: e.target.value })}
-                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+                className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
               />
             </div>
           </div>
@@ -212,13 +212,13 @@ export default function VaccineTracker() {
               value={customForm.notes}
               onChange={(e) => setCustomForm({ ...customForm, notes: e.target.value })}
               placeholder="Optional notes"
-              className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#7BAE7F]/40"
+              className="w-full px-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
             />
           </div>
           <button
             type="submit"
             disabled={customSaving}
-            className="w-full py-2.5 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] text-white font-semibold rounded-xl disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
+            className="w-full py-2.5 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl disabled:opacity-60 flex items-center justify-center gap-2 text-sm"
           >
             {customSaving && <Loader2 className="w-4 h-4 animate-spin" />}
             Add Vaccine Record
@@ -241,7 +241,7 @@ export default function VaccineTracker() {
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    groupCompleted ? 'bg-emerald-500 text-white' : 'bg-stone-100 text-stone-400'
+                    groupCompleted ? 'bg-aama-500 text-white' : 'bg-stone-100 text-stone-400'
                   }`}>
                     {groupCompleted ? <Check className="w-4 h-4" /> : <Baby className="w-4 h-4" />}
                   </div>
@@ -276,8 +276,8 @@ export default function VaccineTracker() {
                           disabled={isSaving}
                           className={`w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                             given
-                              ? 'bg-emerald-500 border-emerald-500 text-white'
-                              : 'border-stone-300 hover:border-[#7BAE7F] text-transparent'
+                              ? 'bg-aama-500 border-aama-500 text-white'
+                              : 'border-stone-300 hover:border-[#FB9B8F] text-transparent'
                           }`}
                         >
                           {isSaving ? (
@@ -293,7 +293,7 @@ export default function VaccineTracker() {
                           <p className="text-xs text-stone-400">{vaccine.description}</p>
                         </div>
                         {given && record?.given_date && (
-                          <span className="text-[10px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full flex-shrink-0">
+                          <span className="text-[10px] text-aama-600 font-medium bg-aama-50 px-2 py-0.5 rounded-full flex-shrink-0">
                             {new Date(record.given_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           </span>
                         )}

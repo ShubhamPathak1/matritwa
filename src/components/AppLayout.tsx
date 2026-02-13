@@ -24,7 +24,7 @@ export type AppMode = 'care' | 'marketplace';
 const AppLayout: React.FC = () => {
   const { user, needsOnboarding, completeOnboarding } = useAuth();
 
-  const [mode, setMode] = useState<AppMode>('care');
+  const [mode, setMode] = useState<AppMode>('marketplace');
   const [onboardingLoading, setOnboardingLoading] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');

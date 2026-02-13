@@ -237,12 +237,12 @@ export default function EmergencyAlert() {
                   key={hospital.name}
                   className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-500 ${
                     isNotified
-                      ? 'bg-emerald-50 border-emerald-200'
+                      ? 'bg-aama-50 border-aama-200'
                       : 'bg-stone-50 border-stone-100'
                   }`}
                 >
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-500 ${
-                    isNotified ? 'bg-emerald-500 text-white' : 'bg-stone-200 text-stone-400'
+                    isNotified ? 'bg-aama-500 text-white' : 'bg-stone-200 text-stone-400'
                   }`}>
                     {isNotified ? (
                       <CheckCircle2 className="w-5 h-5" />
@@ -265,7 +265,7 @@ export default function EmergencyAlert() {
                   </div>
                   <span className={`text-[10px] font-semibold px-2 py-1 rounded-full flex-shrink-0 ${
                     isNotified
-                      ? 'bg-emerald-100 text-emerald-700'
+                      ? 'bg-aama-100 text-aama-700'
                       : 'bg-stone-100 text-stone-400'
                   }`}>
                     {isNotified ? '✓ Alerted' : 'Pending'}

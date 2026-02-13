@@ -24,8 +24,7 @@ import {
   Loader2,
   Shield,
 } from 'lucide-react';
-import OffersPanel from '@/components/OffersPanel';
-import MyOrdersPanel from '@/components/MyOrdersPanel';
+
 
 /* ────────────────────────── helpers ────────────────────────── */
 const STAGES = ['Expecting', 'Newborn (0-3 months)', 'Infant (3-12 months)', 'Toddler (1-3 years)'];
@@ -160,7 +159,7 @@ export default function ProfilePage() {
 
   /* ────────────────────────── UI ───────────────────────────── */
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f0f7f0] via-white to-[#fdf2f8]">
+    <div className="min-h-screen bg-gradient-to-br from-[#FFF7CD] via-white to-[#fdf2f8]">
       {/* Header */}
       <div className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center gap-3">
@@ -174,13 +173,13 @@ export default function ProfilePage() {
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
         {loading ? (
           <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-[#7BAE7F]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#FB9B8F]" />
           </div>
         ) : (
           <>
             {/* ─── Avatar + Name card ─── */}
             <div className="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
-              <div className="h-24 bg-gradient-to-r from-[#7BAE7F] to-[#5a9060]" />
+              <div className="h-24 bg-gradient-to-r from-[#FB9B8F] to-[#F57799]" />
               <div className="px-6 pb-6 -mt-10">
                 <img
                   src={user.avatar_url}
@@ -258,7 +257,7 @@ export default function ProfilePage() {
                             onClick={() => setStage(s)}
                             className={`px-3 py-2 rounded-xl text-xs font-medium border-2 transition-all ${
                               stage === s
-                                ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                                ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                                 : 'border-stone-200 text-stone-500 hover:border-stone-300'
                             }`}
                           >
@@ -289,7 +288,7 @@ export default function ProfilePage() {
                             onClick={() => setNumChildren(n)}
                             className={`w-12 h-10 rounded-xl text-sm font-semibold border-2 transition-all ${
                               numChildren === n
-                                ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                                ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                                 : 'border-stone-200 text-stone-500 hover:border-stone-300'
                             }`}
                           >
@@ -308,7 +307,7 @@ export default function ProfilePage() {
                             onClick={() => setBloodType(b)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-medium border-2 transition-all ${
                               bloodType === b
-                                ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                                ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                                 : 'border-stone-200 text-stone-500 hover:border-stone-300'
                             }`}
                           >
@@ -327,7 +326,7 @@ export default function ProfilePage() {
                             onClick={() => toggleCondition(c)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-medium border-2 transition-all ${
                               healthConditions.includes(c)
-                                ? 'border-[#7BAE7F] bg-[#7BAE7F]/10 text-[#5a9060]'
+                                ? 'border-[#FB9B8F] bg-[#FB9B8F]/10 text-[#F57799]'
                                 : 'border-stone-200 text-stone-500 hover:border-stone-300'
                             }`}
                           >
@@ -353,9 +352,9 @@ export default function ProfilePage() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <ReadOnly label="Journey Stage" value={healthProfile.stage} icon={<Baby className="w-3.5 h-3.5 text-[#7BAE7F]" />} />
-                    {healthProfile.due_date && <ReadOnly label="Due Date" value={new Date(healthProfile.due_date).toLocaleDateString()} icon={<Calendar className="w-3.5 h-3.5 text-[#7BAE7F]" />} />}
-                    {healthProfile.baby_dob && <ReadOnly label="Baby's DOB" value={new Date(healthProfile.baby_dob).toLocaleDateString()} icon={<Calendar className="w-3.5 h-3.5 text-[#7BAE7F]" />} />}
+                    <ReadOnly label="Journey Stage" value={healthProfile.stage} icon={<Baby className="w-3.5 h-3.5 text-[#FB9B8F]" />} />
+                    {healthProfile.due_date && <ReadOnly label="Due Date" value={new Date(healthProfile.due_date).toLocaleDateString()} icon={<Calendar className="w-3.5 h-3.5 text-[#FB9B8F]" />} />}
+                    {healthProfile.baby_dob && <ReadOnly label="Baby's DOB" value={new Date(healthProfile.baby_dob).toLocaleDateString()} icon={<Calendar className="w-3.5 h-3.5 text-[#FB9B8F]" />} />}
                     <ReadOnly label="Children" value={healthProfile.num_children} icon={<Heart className="w-3.5 h-3.5 text-rose-400" />} />
                     <ReadOnly label="Blood Type" value={healthProfile.blood_type || '—'} icon={<Activity className="w-3.5 h-3.5 text-red-400" />} />
                     <ReadOnly label="Health Conditions" value={healthProfile.health_conditions?.length ? healthProfile.health_conditions.join(', ') : '—'} icon={<Shield className="w-3.5 h-3.5 text-amber-500" />} />
@@ -374,11 +373,7 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {/* ─── Offers Received ─── */}
-            <OffersPanel />
 
-            {/* ─── My Orders ─── */}
-            <MyOrdersPanel />
           </>
         )}
       </div>
@@ -395,10 +390,12 @@ export default function ProfilePage() {
           outline: none;
         }
         .input-field:focus {
-          border-color: #7BAE7F;
-          box-shadow: 0 0 0 3px rgba(123, 174, 127, 0.15);
+          border-color: #FB9B8F;
+          box-shadow: 0 0 0 3px rgba(251, 155, 143, 0.15);
         }
       `}</style>
+
+
     </div>
   );
 }
@@ -428,7 +425,7 @@ function Section({
     <div className="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
         <div className="flex items-center gap-2 text-stone-800 font-semibold text-sm">
-          <span className="text-[#7BAE7F]">{icon}</span>
+          <span className="text-[#FB9B8F]">{icon}</span>
           {title}
         </div>
         {editing ? (
@@ -443,7 +440,7 @@ function Section({
             <button
               onClick={onSave}
               disabled={saving}
-              className="flex items-center gap-1 px-4 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-[#7BAE7F] to-[#5a9060] rounded-lg hover:shadow-md transition-all disabled:opacity-60"
+              className="flex items-center gap-1 px-4 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-[#FB9B8F] to-[#F57799] rounded-lg hover:shadow-md transition-all disabled:opacity-60"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Save
@@ -452,7 +449,7 @@ function Section({
         ) : (
           <button
             onClick={onEdit}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#5a9060] hover:bg-[#7BAE7F]/10 rounded-lg transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#F57799] hover:bg-[#FB9B8F]/10 rounded-lg transition-colors"
           >
             <Pencil className="w-3.5 h-3.5" /> Edit
           </button>

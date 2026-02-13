@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 const conditionColors: Record<string, string> = {
-  'Like New': 'bg-emerald-100 text-emerald-700',
+  'Like New': 'bg-aama-100 text-aama-700',
   'Gently Used': 'bg-amber-100 text-amber-700',
   'Well-Loved': 'bg-rose-100 text-rose-700',
 };
@@ -56,7 +56,7 @@ export default function ProductCard({ product, isFavorited, onToggleFavorite, on
         </button>
 
         {discount > 40 && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#7BAE7F] text-white text-xs font-bold rounded-full shadow-sm">
+          <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#FB9B8F] text-[#4A4A4A] text-xs font-bold rounded-full shadow-sm">
             {discount}% off
           </div>
         )}
@@ -68,12 +68,12 @@ export default function ProductCard({ product, isFavorited, onToggleFavorite, on
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-stone-800 text-sm leading-snug mb-2 line-clamp-2 group-hover:text-[#5a9060] transition-colors">
+        <h3 className="font-semibold text-stone-800 text-sm leading-snug mb-2 line-clamp-2 group-hover:text-[#F57799] transition-colors">
           {product.title}
         </h3>
 
         <div className="flex items-baseline gap-2 mb-3">
-          <span className="text-lg font-bold text-[#5a9060]">{formatRs(buyerTotal(product.price))}</span>
+          <span className="text-lg font-bold text-[#F57799]">{formatRs(buyerTotal(product.price))}</span>
           <span className="text-sm text-stone-400 line-through">{formatRs(product.original_price)}</span>
         </div>
 

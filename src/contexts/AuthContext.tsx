@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Restore session from localStorage — never show questionnaire on restore
   useEffect(() => {
-    const stored = localStorage.getItem('tinytrade_user_id');
+    const stored = localStorage.getItem('matritwa_user_id');
     if (stored) {
       fetchProfile(stored)
         .then((profile) => {
@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           // Don't re-show questionnaire on page reload / login restore
           setNeedsOnboarding(false);
         })
-        .catch(() => localStorage.removeItem('tinytrade_user_id'))
+        .catch(() => localStorage.removeItem('matritwa_user_id'))
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(profile);
       // Don't show questionnaire on login — only on first signup
       setNeedsOnboarding(false);
-      localStorage.setItem('tinytrade_user_id', profile.id);
+      localStorage.setItem('matritwa_user_id', profile.id);
     } catch (err: any) {
       setError(err.message || 'Login failed');
       throw err;
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const profile = await registerUser(name, email, password, momSince);
       setUser(profile);
       setNeedsOnboarding(true); // New users always need onboarding
-      localStorage.setItem('tinytrade_user_id', profile.id);
+      localStorage.setItem('matritwa_user_id', profile.id);
     } catch (err: any) {
       setError(err.message || 'Registration failed');
       throw err;
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     setUser(null);
     setNeedsOnboarding(false);
-    localStorage.removeItem('tinytrade_user_id');
+    localStorage.removeItem('matritwa_user_id');
   }, []);
 
   const completeOnboarding = useCallback(() => {

@@ -30,7 +30,7 @@ export default function CategoryCards({ selectedCategory, onSelectCategory }: Ca
               onClick={() => onSelectCategory(selectedCategory === cat.id ? null : cat.id)}
               className={`group relative overflow-hidden rounded-2xl p-6 md:p-8 text-left transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
                 selectedCategory === cat.id
-                  ? 'ring-2 ring-[#7BAE7F] shadow-lg shadow-[#7BAE7F]/15 bg-gradient-to-br ' + cat.color
+                  ? 'ring-2 ring-[#FB9B8F] shadow-lg shadow-[#FB9B8F]/15 bg-gradient-to-br ' + cat.color
                   : 'bg-gradient-to-br ' + cat.color + ' hover:shadow-stone-200/50'
               }`}
             >
@@ -45,7 +45,7 @@ export default function CategoryCards({ selectedCategory, onSelectCategory }: Ca
               <p className="text-xs text-stone-500">{cat.count * 120}+ items</p>
 
               {selectedCategory === cat.id && (
-                <div className="absolute top-3 right-3 w-6 h-6 bg-[#7BAE7F] rounded-full flex items-center justify-center">
+                <div className="absolute top-3 right-3 w-6 h-6 bg-[#FB9B8F] rounded-full flex items-center justify-center">
                   <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
