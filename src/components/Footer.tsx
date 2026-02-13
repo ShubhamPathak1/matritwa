@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import { Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 
 interface FooterProps {
   onOpenAuth: () => void;
@@ -48,9 +48,7 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
           {/* Brand */}
           <div className="col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-gradient-to-br from-[#FB9B8F] to-[#F57799] rounded-xl flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5 text-white" />
-              </div>
+              <img src="/matritwa-logo.png" alt="Matritwa" className="w-9 h-9 rounded-xl object-contain" />
               <span className="text-xl font-bold text-white">Matritwa</span>
             </div>
             <p className="text-sm text-stone-400 leading-relaxed mb-5 max-w-xs">

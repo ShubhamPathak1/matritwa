@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Heart, Baby, Calendar, Activity, Stethoscope, Bell,
-  BookOpen, MessageCircle, TrendingUp, Sun, Moon, Cloud,
+  MessageCircle, TrendingUp, Sun, Moon, Cloud,
   Droplets, Thermometer, Clock, ChevronRight, Sparkles,
   Shield, Siren,
 } from 'lucide-react';
@@ -10,6 +10,8 @@ import { DbHealthProfile, fetchHealthProfile } from '@/lib/database';
 import AppointmentTracker from './AppointmentTracker';
 import VaccineTracker from './VaccineTracker';
 import EmergencyAlert from './EmergencyAlert';
+import SymptomLogger from './SymptomLogger';
+import HealthRecords from './HealthRecords';
 import AamaChatBot from './AamaChatBot';
 
 function getWeeksSince(dateStr: string): number {
@@ -95,7 +97,6 @@ const quickActions = [
   { id: 'emergency', label: 'Emergency', icon: <Siren className="w-5 h-5" />, color: 'bg-red-100 text-red-600' },
   { id: 'log', label: 'Log Symptoms', icon: <Activity className="w-5 h-5" />, color: 'bg-pink-100 text-pink-600' },
   { id: 'records', label: 'Health Records', icon: <Stethoscope className="w-5 h-5" />, color: 'bg-violet-100 text-violet-600' },
-  { id: 'resources', label: 'Resources', icon: <BookOpen className="w-5 h-5" />, color: 'bg-amber-100 text-amber-600' },
 ];
 
 const milestones = [
@@ -275,6 +276,20 @@ export default function CareDashboard() {
       {activeSection === 'emergency' && (
         <div className="mb-8 animate-fade-in">
           <EmergencyAlert />
+        </div>
+      )}
+
+      {/* Active Section: Log Symptoms */}
+      {activeSection === 'log' && (
+        <div className="mb-8 animate-fade-in">
+          <SymptomLogger />
+        </div>
+      )}
+
+      {/* Active Section: Health Records */}
+      {activeSection === 'records' && (
+        <div className="mb-8 animate-fade-in">
+          <HealthRecords />
         </div>
       )}
 

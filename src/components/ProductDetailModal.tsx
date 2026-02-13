@@ -37,9 +37,12 @@ export default function ProductDetailModal({
 
   const discount = Math.round(((product.original_price - product.price) / product.original_price) * 100);
 
+  const isOwnProduct = user?.id === product.seller_id;
+
   /** Direct purchase at listed price */
   const handleDirectBuy = async () => {
     if (!user) { onNeedAuth(); return; }
+    if (isOwnProduct) { setOrderError('You cannot buy your own product'); return; }
     setOrderError('');
     setSubmitting(true);
     setBuyStep('confirming');
@@ -60,6 +63,7 @@ export default function ProductDetailModal({
   const handleSendBargain = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { onNeedAuth(); return; }
+    if (isOwnProduct) { setOrderError('You cannot place an offer on your own product'); return; }
     if (!offerAmount) return;
     setOrderError('');
     setSubmitting(true);
@@ -171,12 +175,24 @@ export default function ProductDetailModal({
 
             {/* Actions */}
             <div className="space-y-3">
+              {isOwnProduct && (
+                <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                  <Info className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                  <p className="text-xs text-amber-700">This is your own listing — you cannot buy your own product.</p>
+                </div>
+              )}
               <button
                 onClick={() => {
                   if (!user) { onNeedAuth(); return; }
+                  if (isOwnProduct) return;
                   setBuyStep('choose');
                 }}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#FB9B8F]/25 transition-all active:scale-[0.98]"
+                disabled={isOwnProduct}
+                className={`w-full flex items-center justify-center gap-2 px-6 py-3.5 font-semibold rounded-xl transition-all active:scale-[0.98] ${
+                  isOwnProduct
+                    ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white hover:shadow-lg hover:shadow-[#FB9B8F]/25'
+                }`}
               >
                 <ShoppingBag className="w-5 h-5" />
                 Buy Item

@@ -12,10 +12,11 @@ interface ChatModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialProduct?: DbProduct | null;
+  initialBuyerId?: string | null;
   onNeedAuth: () => void;
 }
 
-export default function ChatModal({ isOpen, onClose, initialProduct, onNeedAuth }: ChatModalProps) {
+export default function ChatModal({ isOpen, onClose, initialProduct, initialBuyerId, onNeedAuth }: ChatModalProps) {
   const { user } = useAuth();
   const [conversations, setConversations] = useState<DbConversation[]>([]);
   const [activeConvo, setActiveConvo] = useState<DbConversation | null>(null);
@@ -59,7 +60,24 @@ export default function ChatModal({ isOpen, onClose, initialProduct, onNeedAuth 
   useEffect(() => {
     if (!initialProduct || !isOpen || !user) return;
     const sellerId = initialProduct.seller_id;
-    if (sellerId === user.id) return; // Can't message yourself
+
+    // Seller-initiated flow: seller wants to message a specific buyer
+    if (sellerId === user.id && initialBuyerId) {
+      (async () => {
+        try {
+          const convo = await findOrCreateConversation(initialProduct.id, initialBuyerId, user.id);
+          const allConvos = await fetchConversations(user.id);
+          setConversations(allConvos);
+          const enriched = allConvos.find((c) => c.id === convo.id);
+          if (enriched) setActiveConvo(enriched);
+        } catch (err) {
+          console.error('Failed to create conversation:', err);
+        }
+      })();
+      return;
+    }
+
+    if (sellerId === user.id) return; // Can't message yourself without a target buyer
 
     (async () => {
       try {
@@ -75,7 +93,7 @@ export default function ChatModal({ isOpen, onClose, initialProduct, onNeedAuth 
         console.error('Failed to create conversation:', err);
       }
     })();
-  }, [initialProduct, isOpen, user]);
+  }, [initialProduct, initialBuyerId, isOpen, user]);
 
   // Load messages when active conversation changes
   useEffect(() => {

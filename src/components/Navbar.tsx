@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Heart, MessageCircle, Plus, User, Menu, X, ShoppingBag, LogOut, HeartPulse, Store, Tag } from 'lucide-react';
+import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchPendingOfferCount } from '@/lib/database';
+import { fetchUserListings } from '@/lib/database';
 import type { AppMode } from './AppLayout';
 
 interface NavbarProps {
@@ -26,11 +26,11 @@ export default function Navbar({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [pendingOffers, setPendingOffers] = useState(0);
+  const [listingCount, setListingCount] = useState(0);
 
   useEffect(() => {
     if (user) {
-      fetchPendingOfferCount(user.id).then(setPendingOffers).catch(console.error);
+      fetchUserListings(user.id).then((items) => setListingCount(items.filter(p => !p.is_sold).length)).catch(console.error);
     }
   }, [user]);
 
@@ -38,10 +38,8 @@ export default function Navbar({
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-9 h-9 bg-gradient-to-br from-[#FB9B8F] to-[#F57799] rounded-xl flex items-center justify-center shadow-sm">
-              <ShoppingBag className="w-5 h-5 text-white" />
-            </div>
+          <div className="flex items-center gap-2 flex-shrink-0 cursor-pointer" onClick={() => navigate('/')}>
+            <img src="/matritwa-logo.png" alt="Matritwa" className="w-9 h-9 rounded-xl object-contain" />
             <span className="text-xl font-bold bg-gradient-to-r from-[#F57799] to-[#FB9B8F] bg-clip-text text-transparent">Matritwa</span>
           </div>
 
@@ -94,9 +92,9 @@ export default function Navbar({
             </button>
             {user ? (
               <div className="ml-1 flex items-center gap-2">
-                <button onClick={() => navigate('/profile')} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Offers">
-                  <Tag className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
-                  {pendingOffers > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{pendingOffers}</span>}
+                <button onClick={() => navigate('/my-marketplace')} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="My Listings">
+                  <Package className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
+                  {listingCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#FB9B8F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{listingCount}</span>}
                 </button>
                 <button onClick={() => navigate('/profile')} className="flex items-center gap-2 px-3 py-1.5 bg-stone-50 rounded-full border border-stone-200 hover:bg-stone-100 transition-colors" title="View Profile">
                   <img src={user.avatar_url} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
@@ -176,9 +174,9 @@ export default function Navbar({
               {favoritesCount > 0 && <span className="ml-auto bg-rose-100 text-rose-600 text-xs font-bold px-2 py-0.5 rounded-full">{favoritesCount}</span>}
             </button>
             {user && (
-              <button onClick={() => { navigate('/profile'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
-                <Tag className="w-5 h-5 text-amber-500" /><span className="text-sm font-medium text-stone-700">Offers</span>
-                {pendingOffers > 0 && <span className="ml-auto bg-amber-100 text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full">{pendingOffers}</span>}
+              <button onClick={() => { navigate('/my-marketplace'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+                <Package className="w-5 h-5 text-[#FB9B8F]" /><span className="text-sm font-medium text-stone-700">My Listings</span>
+                {listingCount > 0 && <span className="ml-auto bg-[#FB9B8F]/10 text-[#F57799] text-xs font-bold px-2 py-0.5 rounded-full">{listingCount}</span>}
               </button>
             )}
             <button onClick={() => { onOpenListing(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">

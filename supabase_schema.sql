@@ -169,7 +169,49 @@ CREATE TABLE IF NOT EXISTS vaccine_records (
 CREATE INDEX IF NOT EXISTS idx_vaccine_records_user ON vaccine_records(user_id);
 
 -- =============================================
--- 10. ROW LEVEL SECURITY (open for MVP)
+-- 10. HEALTH LOGS table (daily symptom / mood / weight tracking)
+-- =============================================
+CREATE TABLE IF NOT EXISTS health_logs (
+  id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id     UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  log_date    DATE NOT NULL DEFAULT CURRENT_DATE,
+  mood        VARCHAR(20) DEFAULT '',          -- great | good | okay | bad | terrible
+  energy      VARCHAR(20) DEFAULT '',          -- high | normal | low | very_low
+  symptoms    TEXT[] DEFAULT '{}',              -- array: nausea, headache, cramps, etc.
+  weight_kg   DECIMAL(5,2),
+  bp_systolic INTEGER,
+  bp_diastolic INTEGER,
+  sleep_hours DECIMAL(3,1),
+  water_glasses INTEGER DEFAULT 0,
+  notes       TEXT DEFAULT '',
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_health_logs_user ON health_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_health_logs_date ON health_logs(log_date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_health_logs_user_date ON health_logs(user_id, log_date);
+
+-- =============================================
+-- 11. HEALTH RECORDS table (uploaded medical documents / reports)
+-- =============================================
+CREATE TABLE IF NOT EXISTS health_records (
+  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id       UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  title         VARCHAR(255) NOT NULL,
+  record_type   VARCHAR(50) DEFAULT 'report',   -- report | prescription | lab_result | ultrasound | discharge | other
+  record_date   DATE NOT NULL DEFAULT CURRENT_DATE,
+  doctor_name   VARCHAR(255) DEFAULT '',
+  hospital      VARCHAR(255) DEFAULT '',
+  file_url      TEXT DEFAULT '',
+  notes         TEXT DEFAULT '',
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_health_records_user ON health_records(user_id);
+CREATE INDEX IF NOT EXISTS idx_health_records_date ON health_records(record_date);
+
+-- =============================================
+-- 12. ROW LEVEL SECURITY (open for MVP)
 -- =============================================
 ALTER TABLE profiles      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE health_profiles ENABLE ROW LEVEL SECURITY;
@@ -180,6 +222,8 @@ ALTER TABLE messages      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE offers        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE appointments  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE vaccine_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE health_logs     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE health_records  ENABLE ROW LEVEL SECURITY;
 
 -- Profiles
 DROP POLICY IF EXISTS "profiles_select" ON profiles;
@@ -253,8 +297,28 @@ CREATE POLICY "vaccine_records_select" ON vaccine_records FOR SELECT USING (true
 CREATE POLICY "vaccine_records_insert" ON vaccine_records FOR INSERT WITH CHECK (true);
 CREATE POLICY "vaccine_records_update" ON vaccine_records FOR UPDATE USING (true);
 
+-- Health Logs
+DROP POLICY IF EXISTS "health_logs_select" ON health_logs;
+DROP POLICY IF EXISTS "health_logs_insert" ON health_logs;
+DROP POLICY IF EXISTS "health_logs_update" ON health_logs;
+DROP POLICY IF EXISTS "health_logs_delete" ON health_logs;
+CREATE POLICY "health_logs_select" ON health_logs FOR SELECT USING (true);
+CREATE POLICY "health_logs_insert" ON health_logs FOR INSERT WITH CHECK (true);
+CREATE POLICY "health_logs_update" ON health_logs FOR UPDATE USING (true);
+CREATE POLICY "health_logs_delete" ON health_logs FOR DELETE USING (true);
+
+-- Health Records
+DROP POLICY IF EXISTS "health_records_select" ON health_records;
+DROP POLICY IF EXISTS "health_records_insert" ON health_records;
+DROP POLICY IF EXISTS "health_records_update" ON health_records;
+DROP POLICY IF EXISTS "health_records_delete" ON health_records;
+CREATE POLICY "health_records_select" ON health_records FOR SELECT USING (true);
+CREATE POLICY "health_records_insert" ON health_records FOR INSERT WITH CHECK (true);
+CREATE POLICY "health_records_update" ON health_records FOR UPDATE USING (true);
+CREATE POLICY "health_records_delete" ON health_records FOR DELETE USING (true);
+
 -- =============================================
--- 11. ENABLE REALTIME (for chat messages)
+-- 13. ENABLE REALTIME (for chat messages)
 -- =============================================
 DO $$
 BEGIN
@@ -306,3 +370,18 @@ VALUES
 -- MIGRATION: Add offer_type column if missing
 -- =============================================
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS offer_type VARCHAR(20) DEFAULT 'bargain';
+
+-- =============================================
+-- STORAGE: health-records bucket for file uploads
+-- =============================================
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('health-records', 'health-records', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Allow anyone to upload/read (open for MVP)
+DROP POLICY IF EXISTS "health_records_storage_insert" ON storage.objects;
+DROP POLICY IF EXISTS "health_records_storage_select" ON storage.objects;
+CREATE POLICY "health_records_storage_insert" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'health-records');
+CREATE POLICY "health_records_storage_select" ON storage.objects
+  FOR SELECT USING (bucket_id = 'health-records');

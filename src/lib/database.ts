@@ -107,6 +107,35 @@ export interface DbVaccineRecord {
   created_at: string;
 }
 
+export interface DbHealthLog {
+  id: string;
+  user_id: string;
+  log_date: string;
+  mood: string;
+  energy: string;
+  symptoms: string[];
+  weight_kg: number | null;
+  bp_systolic: number | null;
+  bp_diastolic: number | null;
+  sleep_hours: number | null;
+  water_glasses: number;
+  notes: string;
+  created_at: string;
+}
+
+export interface DbHealthRecord {
+  id: string;
+  user_id: string;
+  title: string;
+  record_type: string;
+  record_date: string;
+  doctor_name: string;
+  hospital: string;
+  file_url: string;
+  notes: string;
+  created_at: string;
+}
+
 // ─── Products ────────────────────────────────────────────────────────
 export async function fetchProducts(filters?: {
   category?: string;
@@ -156,6 +185,24 @@ export async function fetchProducts(filters?: {
   const { data, error } = await query;
   if (error) throw error;
   return (data || []) as DbProduct[];
+}
+
+export async function fetchUserListings(sellerId: string) {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*, seller:profiles!seller_id(*)')
+    .eq('seller_id', sellerId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data || []) as DbProduct[];
+}
+
+export async function deleteProduct(productId: string) {
+  const { error } = await supabase
+    .from('products')
+    .delete()
+    .eq('id', productId);
+  if (error) throw error;
 }
 
 export async function fetchProduct(id: string) {
@@ -744,4 +791,146 @@ export async function updateVaccineRecord(id: string, updates: Partial<DbVaccine
     .eq('id', id);
 
   if (error) throw error;
+}
+
+// ─── Health Logs ─────────────────────────────────────────────────────
+export async function fetchHealthLogs(userId: string) {
+  const { data, error } = await supabase
+    .from('health_logs')
+    .select('*')
+    .eq('user_id', userId)
+    .order('log_date', { ascending: false });
+
+  if (error) throw error;
+  return (data || []) as DbHealthLog[];
+}
+
+export async function createHealthLog(log: {
+  user_id: string;
+  log_date: string;
+  mood?: string;
+  energy?: string;
+  symptoms?: string[];
+  weight_kg?: number | null;
+  bp_systolic?: number | null;
+  bp_diastolic?: number | null;
+  sleep_hours?: number | null;
+  water_glasses?: number;
+  notes?: string;
+}) {
+  const { data, error } = await supabase
+    .from('health_logs')
+    .insert({
+      user_id: log.user_id,
+      log_date: log.log_date,
+      mood: log.mood || '',
+      energy: log.energy || '',
+      symptoms: log.symptoms || [],
+      weight_kg: log.weight_kg ?? null,
+      bp_systolic: log.bp_systolic ?? null,
+      bp_diastolic: log.bp_diastolic ?? null,
+      sleep_hours: log.sleep_hours ?? null,
+      water_glasses: log.water_glasses || 0,
+      notes: log.notes || '',
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data as DbHealthLog;
+}
+
+export async function updateHealthLog(id: string, updates: Partial<DbHealthLog>) {
+  const { error } = await supabase
+    .from('health_logs')
+    .update(updates)
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function deleteHealthLog(id: string) {
+  const { error } = await supabase
+    .from('health_logs')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+// ─── Health Records ──────────────────────────────────────────────────
+export async function fetchHealthRecords(userId: string) {
+  const { data, error } = await supabase
+    .from('health_records')
+    .select('*')
+    .eq('user_id', userId)
+    .order('record_date', { ascending: false });
+
+  if (error) throw error;
+  return (data || []) as DbHealthRecord[];
+}
+
+export async function createHealthRecord(rec: {
+  user_id: string;
+  title: string;
+  record_type?: string;
+  record_date: string;
+  doctor_name?: string;
+  hospital?: string;
+  file_url?: string;
+  notes?: string;
+}) {
+  const { data, error } = await supabase
+    .from('health_records')
+    .insert({
+      user_id: rec.user_id,
+      title: rec.title,
+      record_type: rec.record_type || 'report',
+      record_date: rec.record_date,
+      doctor_name: rec.doctor_name || '',
+      hospital: rec.hospital || '',
+      file_url: rec.file_url || '',
+      notes: rec.notes || '',
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data as DbHealthRecord;
+}
+
+export async function updateHealthRecord(id: string, updates: Partial<DbHealthRecord>) {
+  const { error } = await supabase
+    .from('health_records')
+    .update(updates)
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function deleteHealthRecord(id: string) {
+  const { error } = await supabase
+    .from('health_records')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+// ─── File Upload (Supabase Storage) ──────────────────────────────────
+export async function uploadHealthFile(userId: string, file: File): Promise<string> {
+  const ext = file.name.split('.').pop() || 'bin';
+  const filePath = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from('health-records')
+    .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+  if (error) throw error;
+
+  const { data } = supabase.storage
+    .from('health-records')
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
 }

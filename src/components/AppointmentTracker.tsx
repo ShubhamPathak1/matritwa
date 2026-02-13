@@ -25,8 +25,22 @@ function isUpcoming(dateStr: string): boolean {
 }
 
 function daysUntil(dateStr: string): number {
-  const diff = new Date(dateStr).getTime() - Date.now();
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  const now = new Date();
+  const target = new Date(dateStr);
+  // Compare calendar dates only (strip time)
+  const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const targetMid = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+  return Math.round((targetMid - todayMid) / (1000 * 60 * 60 * 24));
+}
+
+/** Return the local timezone offset as a string like "+05:45" or "-04:00" */
+function getLocalTZOffset(): string {
+  const offsetMin = new Date().getTimezoneOffset(); // negative for east of UTC
+  const sign = offsetMin <= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMin);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
 }
 
 const appointmentTypes = [
@@ -77,7 +91,7 @@ export default function AppointmentTracker() {
 
     setSaving(true);
     try {
-      const dateTime = `${form.appointment_date}T${form.appointment_time}:00`;
+      const dateTime = `${form.appointment_date}T${form.appointment_time}:00${getLocalTZOffset()}`;
       const appt = await createAppointment({
         user_id: user.id,
         title: form.title,

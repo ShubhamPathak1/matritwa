@@ -24,8 +24,7 @@ import {
   Loader2,
   Shield,
 } from 'lucide-react';
-import OffersPanel from '@/components/OffersPanel';
-import MyOrdersPanel from '@/components/MyOrdersPanel';
+
 
 /* ────────────────────────── helpers ────────────────────────── */
 const STAGES = ['Expecting', 'Newborn (0-3 months)', 'Infant (3-12 months)', 'Toddler (1-3 years)'];
@@ -374,11 +373,7 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {/* ─── Offers Received ─── */}
-            <OffersPanel />
 
-            {/* ─── My Orders ─── */}
-            <MyOrdersPanel />
           </>
         )}
       </div>
@@ -399,6 +394,8 @@ export default function ProfilePage() {
           box-shadow: 0 0 0 3px rgba(251, 155, 143, 0.15);
         }
       `}</style>
+
+
     </div>
   );
 }

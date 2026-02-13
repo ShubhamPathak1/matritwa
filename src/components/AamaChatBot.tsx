@@ -43,16 +43,15 @@ export default function AamaChatBot() {
             </button>
           </div>
 
-          {/* Botpress iframe */}
-          <div className="flex-1 relative bg-white">
+          {/* Botpress iframe – clip top 40px to hide Botpress header/share button */}
+          <div className="flex-1 relative bg-white overflow-hidden">
             <iframe
               ref={iframeRef}
               src="https://cdn.botpress.cloud/webchat/v3.6/shareable.html?configUrl=https://files.bpcontent.cloud/2026/02/12/14/20260212143221-FLZLRR31.json"
               title="Aama AI Chatbot"
               width="100%"
-              height="100%"
-              className="border-none bg-white"
-              style={{ backgroundColor: '#ffffff', colorScheme: 'light' }}
+              className="border-none bg-white absolute left-0 right-0"
+              style={{ backgroundColor: '#ffffff', colorScheme: 'light', top: '-40px', height: 'calc(100% + 40px)' }}
             />
           </div>
         </div>

@@ -19,6 +19,7 @@ import {
   Inbox,
   ShoppingBag,
   Truck,
+  MessageCircle,
 } from 'lucide-react';
 import { sellerReceives, sellerFee, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 
@@ -54,7 +55,7 @@ function timeAgo(dateStr: string) {
   return `${days}d ago`;
 }
 
-export default function OffersPanel() {
+export default function OffersPanel({ onMessageBuyer }: { onMessageBuyer?: (productId: string, buyerId: string) => void }) {
   const { user } = useAuth();
   const [offers, setOffers] = useState<DbOfferWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
@@ -242,6 +243,28 @@ export default function OffersPanel() {
                               >
                                 {isActioning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
                                 Decline
+                              </button>
+                              {onMessageBuyer && offer.buyer && offer.product && (
+                                <button
+                                  onClick={() => onMessageBuyer(offer.product!.id, offer.buyer!.id)}
+                                  className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#F57799] bg-[#FB9B8F]/10 border border-[#FB9B8F]/30 rounded-lg hover:bg-[#FB9B8F]/20 transition-all"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  Message
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Message button for accepted/rejected offers */}
+                          {offer.status !== 'pending' && onMessageBuyer && offer.buyer && offer.product && (
+                            <div className="flex items-center gap-2 mt-3">
+                              <button
+                                onClick={() => onMessageBuyer(offer.product!.id, offer.buyer!.id)}
+                                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#F57799] bg-[#FB9B8F]/10 border border-[#FB9B8F]/30 rounded-lg hover:bg-[#FB9B8F]/20 transition-all"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                Message Buyer
                               </button>
                             </div>
                           )}

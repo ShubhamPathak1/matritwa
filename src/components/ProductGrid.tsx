@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { SlidersHorizontal, ChevronDown, X, Loader2 } from 'lucide-react';
 import { DbProduct, fetchProducts } from '@/lib/database';
 import { conditions, categoryLabels } from '@/data/products';
+import { useAuth } from '@/contexts/AuthContext';
 import ProductCard from './ProductCard';
 
 interface ProductGridProps {
@@ -23,6 +24,7 @@ export default function ProductGrid({
   gridRef,
   refreshKey,
 }: ProductGridProps) {
+  const { user } = useAuth();
   const [sortBy, setSortBy] = useState<string>('newest');
   const [conditionFilter, setConditionFilter] = useState<string>('all');
   const [priceRange, setPriceRange] = useState<string>('all');
@@ -45,7 +47,9 @@ export default function ProductGrid({
         priceMax: priceMax === 999 ? undefined : priceMax,
         sortBy,
       });
-      setProducts(data);
+      // Hide the seller's own products from their feed
+      const filtered = user ? data.filter((p) => p.seller_id !== user.id) : data;
+      setProducts(filtered);
     } catch (err) {
       console.error('Failed to load products:', err);
     } finally {
