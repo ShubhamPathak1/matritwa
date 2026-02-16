@@ -635,12 +635,30 @@ export function subscribeToConversations(
 }
 
 // ─── Offers ──────────────────────────────────────────────────────────
+
+/** Check if buyer already has an active (pending) offer on this product */
+export async function hasExistingOffer(productId: string, buyerId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('id')
+    .eq('product_id', productId)
+    .eq('buyer_id', buyerId)
+    .eq('status', 'pending')
+    .limit(1);
+  if (error) throw error;
+  return (data?.length ?? 0) > 0;
+}
+
 export async function createOffer(
   productId: string,
   buyerId: string,
   amount: number,
   offerType: 'bargain' | 'direct' = 'bargain'
 ) {
+  // Prevent duplicate offers
+  const exists = await hasExistingOffer(productId, buyerId);
+  if (exists) throw new Error('You already have a pending offer on this item.');
+
   const { data, error } = await supabase
     .from('offers')
     .insert({ product_id: productId, buyer_id: buyerId, amount, offer_type: offerType })

@@ -33,13 +33,23 @@ export default function CartPanel({ isOpen, onClose, onViewProduct, onNeedAuth }
     setCheckoutState('processing');
 
     try {
-      // Create a direct offer for each item in cart
-      await Promise.all(
+      // Create a direct offer for each item in cart, skipping items that already have offers
+      const results = await Promise.allSettled(
         items.map((item) =>
           createOffer(item.product.id, user.id, item.product.price, 'direct')
         )
       );
-      setCheckoutState('done');
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length === items.length) {
+        // All failed — likely all already have offers
+        setCheckoutError('You already have pending offers on all these items.');
+        setCheckoutState('idle');
+      } else if (failed.length > 0) {
+        // Some succeeded, some already had offers
+        setCheckoutState('done');
+      } else {
+        setCheckoutState('done');
+      }
     } catch (err: any) {
       setCheckoutError(err.message || 'Failed to place orders. Please try again.');
       setCheckoutState('idle');

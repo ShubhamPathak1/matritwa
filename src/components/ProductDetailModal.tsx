@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Heart, MapPin, Clock, Shield, MessageCircle, ShoppingBag, ShoppingCart, ChevronRight, Info, Check, Loader2, ArrowLeft } from 'lucide-react';
-import { DbProduct, createOffer } from '@/lib/database';
+import { DbProduct, createOffer, hasExistingOffer } from '@/lib/database';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { categoryLabels } from '@/data/products';
@@ -37,10 +37,20 @@ export default function ProductDetailModal({
   const [orderSent, setOrderSent] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [alreadyOffered, setAlreadyOffered] = useState(false);
 
   const discount = Math.round(((product.original_price - product.price) / product.original_price) * 100);
 
   const isOwnProduct = user?.id === product.seller_id;
+
+  // Check if user already has a pending offer on this product
+  useEffect(() => {
+    if (user && !isOwnProduct) {
+      hasExistingOffer(product.id, user.id)
+        .then(setAlreadyOffered)
+        .catch(() => {});
+    }
+  }, [user, product.id, isOwnProduct]);
 
   /** Direct purchase at listed price */
   const handleDirectBuy = async () => {
@@ -182,35 +192,41 @@ export default function ProductDetailModal({
                   <p className="text-xs text-amber-700">This is your own listing — you cannot buy your own product.</p>
                 </div>
               )}
+              {alreadyOffered && !isOwnProduct && (
+                <div className="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-xl">
+                  <Info className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                  <p className="text-xs text-blue-700">You already have a pending offer on this item.</p>
+                </div>
+              )}
               <button
                 onClick={() => {
                   if (!user) { onNeedAuth(); return; }
-                  if (isOwnProduct) return;
+                  if (isOwnProduct || alreadyOffered) return;
                   setBuyStep('choose');
                 }}
-                disabled={isOwnProduct}
+                disabled={isOwnProduct || alreadyOffered}
                 className={`w-full flex items-center justify-center gap-2 px-6 py-3.5 font-semibold rounded-xl transition-all active:scale-[0.98] ${
-                  isOwnProduct
+                  isOwnProduct || alreadyOffered
                     ? 'bg-stone-200 text-stone-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white hover:shadow-lg hover:shadow-[#FB9B8F]/25'
                 }`}
               >
                 <ShoppingBag className="w-5 h-5" />
-                Buy Item
+                {alreadyOffered ? 'Offer Already Placed' : 'Buy Item'}
               </button>
 
               {!isOwnProduct && (
                 <button
                   onClick={() => addToCart(product)}
-                  disabled={inCart}
+                  disabled={inCart || alreadyOffered}
                   className={`w-full flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all active:scale-[0.98] ${
-                    inCart
+                    inCart || alreadyOffered
                       ? 'bg-stone-100 text-stone-500 cursor-default'
                       : 'border-2 border-[#FB9B8F] text-[#F57799] hover:bg-[#FB9B8F]/5'
                   }`}
                 >
                   <ShoppingCart className="w-5 h-5" />
-                  {inCart ? 'Already in Cart' : 'Add to Cart'}
+                  {alreadyOffered ? 'Offer Already Placed' : inCart ? 'Already in Cart' : 'Add to Cart'}
                 </button>
               )}
 
