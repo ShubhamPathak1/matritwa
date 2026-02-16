@@ -64,7 +64,7 @@ export default function ProductGrid({
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, selectedCategory, sortBy, conditionFilter, priceRange, refreshKey]);
+  }, [searchQuery, selectedCategory, sortBy, conditionFilter, priceRange, refreshKey, user]);
 
   useEffect(() => {
     loadProducts();
