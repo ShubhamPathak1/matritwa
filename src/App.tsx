@@ -10,6 +10,7 @@ import ProfilePage from "./pages/ProfilePage";
 import MyMarketplacePage from "./pages/MyMarketplacePage";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CartProvider } from "@/contexts/CartContext";
 
 const queryClient = new QueryClient();
 
@@ -21,12 +22,14 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <CartProvider>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/my-marketplace" element={<MyMarketplacePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </CartProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

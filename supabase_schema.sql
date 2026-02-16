@@ -7,13 +7,12 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- =============================================
--- 2. PROFILES table (users / moms)
+-- 2. PROFILES table (linked to Supabase Auth)
 -- =============================================
 CREATE TABLE IF NOT EXISTS profiles (
-  id            UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id            UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   name          VARCHAR(255) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
   avatar_url    TEXT DEFAULT '',
   rating        NUMERIC(3,2) DEFAULT 5.0,
   reviews_count INTEGER DEFAULT 0,
@@ -326,50 +325,16 @@ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
--- =============================================
--- 10. SEED DATA – Demo seller profile & products
--- =============================================
-INSERT INTO profiles (id, name, email, password_hash, avatar_url, rating, reviews_count, mom_since, response_time, location)
-VALUES (
-  'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  'Sita Sharma',
-  'sita@example.com',
-  'demo123',
-  'https://api.dicebear.com/7.x/initials/svg?seed=Sita%20Sharma&backgroundColor=7BAE7F',
-  4.8, 12, 2022, 'Usually within 1 hour', 'Kathmandu'
-)
-ON CONFLICT (email) DO NOTHING;
-
-INSERT INTO products (title, price, original_price, category, condition, size, age_range, image_url, seller_id, description, location)
-VALUES
-  ('Organic Cotton Onesie Set', 450, 899, 'clothes', 'Like New', '0-6M', '0-6 months',
-   'https://d64gsuwffb70l.cloudfront.net/698dfb7b03602eb8b7e5ccdb_1770912794323_bbb5116c.png',
-   'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-   'Soft organic cotton onesie set, worn only twice. Perfect for newborns.',
-   'Kathmandu'),
-
-  ('Wooden Stacking Toy', 350, 700, 'toys', 'Gently Used', '', '6-12 months',
-   'https://d64gsuwffb70l.cloudfront.net/698dfb7b03602eb8b7e5ccdb_1770912786741_1c7d46de.jpg',
-   'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-   'Beautiful wooden stacking rings toy, all pieces intact.',
-   'Lalitpur'),
-
-  ('Baby Carrier Wrap', 1200, 2500, 'gear', 'Like New', '', '0-24 months',
-   'https://d64gsuwffb70l.cloudfront.net/698dfb7b03602eb8b7e5ccdb_1770912794245_1d4d0d3f.jpg',
-   'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-   'Ergonomic baby carrier. Used for 2 months, in excellent condition.',
-   'Bhaktapur'),
-
-  ('Maternity Nursing Pillow', 800, 1500, 'maternity', 'Gently Used', '', '',
-   'https://d64gsuwffb70l.cloudfront.net/698dfb7b03602eb8b7e5ccdb_1770912808773_f13136d5.jpg',
-   'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-   'C-shaped nursing pillow, great support for breastfeeding.',
-   'Kathmandu');
 
 -- =============================================
 -- MIGRATION: Add offer_type column if missing
 -- =============================================
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS offer_type VARCHAR(20) DEFAULT 'bargain';
+
+-- =============================================
+-- MIGRATION: Drop password_hash column (auth now handled by Supabase Auth)
+-- =============================================
+ALTER TABLE profiles DROP COLUMN IF EXISTS password_hash;
 
 -- =============================================
 -- STORAGE: health-records bucket for file uploads

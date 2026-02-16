@@ -1,20 +1,19 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
 import { DbProduct, fetchFavorites, addFavorite, removeFavorite, createHealthProfile } from '@/lib/database';
 import Navbar from './Navbar';
-import HeroSection from './HeroSection';
-import CategoryCards from './CategoryCards';
 import TrustBadges from './TrustBadges';
 import ProductGrid from './ProductGrid';
 import HowItWorks from './HowItWorks';
 import Testimonials from './Testimonials';
 import RecentlyViewed from './RecentlyViewed';
-import Newsletter from './Newsletter';
 import Footer from './Footer';
 import ProductDetailModal from './ProductDetailModal';
 import ChatModal from './ChatModal';
 import ListingModal from './ListingModal';
 import FavoritesPanel from './FavoritesPanel';
+import CartPanel from './CartPanel';
 import AuthModal from './AuthModal';
 import HealthQuestionnaire, { HealthAnswers } from './HealthQuestionnaire';
 import CareDashboard from './CareDashboard';
@@ -23,6 +22,7 @@ export type AppMode = 'care' | 'marketplace';
 
 const AppLayout: React.FC = () => {
   const { user, needsOnboarding, completeOnboarding } = useAuth();
+  const { totalItems } = useCart();
 
   const [mode, setMode] = useState<AppMode>('marketplace');
   const [onboardingLoading, setOnboardingLoading] = useState(false);
@@ -38,6 +38,7 @@ const AppLayout: React.FC = () => {
   const [chatProduct, setChatProduct] = useState<DbProduct | null>(null);
   const [listingOpen, setListingOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
   const gridRef = useRef<HTMLDivElement>(null);
@@ -57,15 +58,8 @@ const AppLayout: React.FC = () => {
     setSearchQuery(query);
   }, []);
 
-  const handleBrowse = useCallback(() => {
-    gridRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
-
   const handleSelectCategory = useCallback((category: string | null) => {
     setSelectedCategory(category);
-    setTimeout(() => {
-      gridRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
   }, []);
 
   const handleToggleFavorite = useCallback((id: string) => {
@@ -145,8 +139,10 @@ const AppLayout: React.FC = () => {
         searchQuery={searchQuery}
         favoritesCount={favorites.size}
         unreadMessages={0}
+        cartCount={totalItems}
         onOpenChat={() => { setChatProduct(null); setChatOpen(true); }}
         onOpenFavorites={() => setFavoritesOpen(true)}
+        onOpenCart={() => setCartOpen(true)}
         onOpenListing={() => setListingOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
         mode={mode}
@@ -157,13 +153,10 @@ const AppLayout: React.FC = () => {
         <CareDashboard />
       ) : (
         <>
-          <HeroSection onSearch={handleSearch} onBrowse={handleBrowse} onSell={() => setListingOpen(true)} />
-          <TrustBadges />
-          <CategoryCards selectedCategory={selectedCategory} onSelectCategory={handleSelectCategory} />
-
           <ProductGrid
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCategory}
             favorites={favorites}
             onToggleFavorite={handleToggleFavorite}
             onViewProduct={handleViewProduct}
@@ -171,10 +164,11 @@ const AppLayout: React.FC = () => {
             refreshKey={refreshKey}
           />
 
+          <TrustBadges />
+
           <HowItWorks />
           <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
           <Testimonials />
-          <Newsletter />
           <Footer onOpenAuth={() => setAuthOpen(true)} onOpenListing={() => setListingOpen(true)} />
         </>
       )}
@@ -212,6 +206,13 @@ const AppLayout: React.FC = () => {
         onRemoveFavorite={handleToggleFavorite}
         onViewProduct={(product) => { setFavoritesOpen(false); handleViewProduct(product); }}
         onMessageSeller={(product) => { setFavoritesOpen(false); handleMessageSeller(product); }}
+      />
+
+      <CartPanel
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        onViewProduct={(product) => { setCartOpen(false); handleViewProduct(product); }}
+        onNeedAuth={() => { setCartOpen(false); setAuthOpen(true); }}
       />
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />

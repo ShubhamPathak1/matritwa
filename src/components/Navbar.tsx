@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package } from 'lucide-react';
+import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package, ShoppingCart } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchUserListings } from '@/lib/database';
 import type { AppMode } from './AppLayout';
@@ -10,8 +10,10 @@ interface NavbarProps {
   searchQuery: string;
   favoritesCount: number;
   unreadMessages: number;
+  cartCount: number;
   onOpenChat: () => void;
   onOpenFavorites: () => void;
+  onOpenCart: () => void;
   onOpenListing: () => void;
   onOpenAuth: () => void;
   mode: AppMode;
@@ -19,8 +21,8 @@ interface NavbarProps {
 }
 
 export default function Navbar({
-  onSearch, searchQuery, favoritesCount, unreadMessages,
-  onOpenChat, onOpenFavorites, onOpenListing, onOpenAuth,
+  onSearch, searchQuery, favoritesCount, unreadMessages, cartCount,
+  onOpenChat, onOpenFavorites, onOpenCart, onOpenListing, onOpenAuth,
   mode, onModeChange,
 }: NavbarProps) {
   const { user, logout } = useAuth();
@@ -82,6 +84,10 @@ export default function Navbar({
             <button onClick={onOpenFavorites} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Favorites">
               <Heart className="w-5 h-5 text-stone-500 group-hover:text-rose-500 transition-colors" />
               {favoritesCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{favoritesCount}</span>}
+            </button>
+            <button onClick={onOpenCart} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Cart">
+              <ShoppingCart className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
+              {cartCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#FB9B8F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>}
             </button>
             <button onClick={onOpenChat} className="relative p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Messages">
               <MessageCircle className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
@@ -172,6 +178,10 @@ export default function Navbar({
             <button onClick={() => { onOpenFavorites(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
               <Heart className="w-5 h-5 text-rose-500" /><span className="text-sm font-medium text-stone-700">Favorites</span>
               {favoritesCount > 0 && <span className="ml-auto bg-rose-100 text-rose-600 text-xs font-bold px-2 py-0.5 rounded-full">{favoritesCount}</span>}
+            </button>
+            <button onClick={() => { onOpenCart(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+              <ShoppingCart className="w-5 h-5 text-[#FB9B8F]" /><span className="text-sm font-medium text-stone-700">Cart</span>
+              {cartCount > 0 && <span className="ml-auto bg-[#FB9B8F]/10 text-[#F57799] text-xs font-bold px-2 py-0.5 rounded-full">{cartCount}</span>}
             </button>
             {user && (
               <button onClick={() => { navigate('/my-marketplace'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">

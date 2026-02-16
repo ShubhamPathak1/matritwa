@@ -237,54 +237,119 @@ export async function createProduct(product: {
   return data as DbProduct;
 }
 
-// ─── Auth / Profiles ─────────────────────────────────────────────────
-export async function registerUser(name: string, email: string, password: string, momSince?: number) {
-  // Check if email exists
+// ─── Password validation (shared frontend + backend-style) ──────────
+export function validatePassword(password: string): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (password.length < 8) errors.push('At least 8 characters');
+  if (!/[A-Z]/.test(password)) errors.push('At least one uppercase letter');
+  if (!/[a-z]/.test(password)) errors.push('At least one lowercase letter');
+  if (!/[0-9]/.test(password)) errors.push('At least one number');
+  if (!/[^A-Za-z0-9]/.test(password)) errors.push('At least one special character');
+  return { valid: errors.length === 0, errors };
+}
+
+// ─── Auth / Profiles (Supabase Auth) ─────────────────────────────────
+export async function registerUser(name: string, email: string, password: string) {
+  // Frontend validation (also enforced here as a safeguard)
+  const { valid, errors: pwErrors } = validatePassword(password);
+  if (!valid) throw new Error(pwErrors.join('. '));
+
+  // Sign up via Supabase Auth (handles hashing, rate-limiting, email verification)
+  // Profile row is NOT created here — it's created after email confirmation.
+  const { data: authData, error: authError } = await supabase.auth.signUp({
+    email: email.toLowerCase(),
+    password,
+    options: {
+      data: { name }, // stored in auth.users.raw_user_meta_data
+      emailRedirectTo: `${window.location.origin}/`,
+    },
+  });
+
+  if (authError) {
+    if (authError.message.includes('already registered')) {
+      throw new Error('An account with this email already exists');
+    }
+    throw new Error(authError.message);
+  }
+
+  if (!authData.user) throw new Error('Registration failed. Please try again.');
+
+  // Don't create profile or sign in — user must verify email first.
+  // Sign out the unconfirmed session so the app stays logged-out.
+  await supabase.auth.signOut();
+}
+
+/**
+ * Create the `profiles` row for a newly-confirmed auth user.
+ * Called once after email verification on first sign-in.
+ */
+export async function ensureProfile(authUser: { id: string; email?: string; user_metadata?: Record<string, any> }) {
+  // Check if profile already exists
   const { data: existing } = await supabase
     .from('profiles')
     .select('id')
-    .eq('email', email.toLowerCase())
+    .eq('id', authUser.id)
     .maybeSingle();
 
   if (existing) {
-    throw new Error('An account with this email already exists');
+    // Profile exists — just fetch and return it
+    return fetchProfile(authUser.id);
   }
 
-  const { data, error } = await supabase
+  const name = authUser.user_metadata?.name || 'Mom';
+  const email = (authUser.email || '').toLowerCase();
+
+  const { data: profile, error } = await supabase
     .from('profiles')
     .insert({
+      id: authUser.id,
       name,
-      email: email.toLowerCase(),
-      password_hash: password, // In production, hash this server-side
-      mom_since: momSince || new Date().getFullYear(),
+      email,
       avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=FB9B8F`,
     })
     .select()
     .single();
 
   if (error) throw error;
-  return data as DbProfile;
+  return profile as DbProfile;
 }
 
 export async function loginUser(email: string, password: string) {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('email', email.toLowerCase())
-    .eq('password_hash', password)
-    .maybeSingle();
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+    email: email.toLowerCase(),
+    password,
+  });
 
-  if (error) throw error;
-  if (!data) throw new Error('Invalid email or password');
-
-  // Auto-fix old green avatar
-  if (data.avatar_url?.includes('backgroundColor=7BAE7F')) {
-    const newUrl = data.avatar_url.replace('backgroundColor=7BAE7F', 'backgroundColor=FB9B8F');
-    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', data.id);
-    data.avatar_url = newUrl;
+  if (authError) {
+    if (authError.message.includes('Invalid login')) {
+      throw new Error('Invalid email or password');
+    }
+    if (authError.message.includes('Email not confirmed')) {
+      throw new Error('Please verify your email before signing in. Check your inbox.');
+    }
+    throw new Error(authError.message);
   }
 
-  return data as DbProfile;
+  if (!authData.user) throw new Error('Login failed');
+
+  // Ensure profile exists (creates it if this is the first login after email confirmation)
+  const profile = await ensureProfile(authData.user);
+  return profile;
+}
+
+export async function loginWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/`,
+    },
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function logoutUser() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 }
 
 export async function fetchProfile(id: string) {
@@ -294,14 +359,6 @@ export async function fetchProfile(id: string) {
     .eq('id', id)
     .single();
   if (error) throw error;
-
-  // Auto-fix old green avatar
-  if (data.avatar_url?.includes('backgroundColor=7BAE7F')) {
-    const newUrl = data.avatar_url.replace('backgroundColor=7BAE7F', 'backgroundColor=FB9B8F');
-    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', data.id);
-    data.avatar_url = newUrl;
-  }
-
   return data as DbProfile;
 }
 
@@ -578,12 +635,30 @@ export function subscribeToConversations(
 }
 
 // ─── Offers ──────────────────────────────────────────────────────────
+
+/** Check if buyer already has an active (pending) offer on this product */
+export async function hasExistingOffer(productId: string, buyerId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('id')
+    .eq('product_id', productId)
+    .eq('buyer_id', buyerId)
+    .eq('status', 'pending')
+    .limit(1);
+  if (error) throw error;
+  return (data?.length ?? 0) > 0;
+}
+
 export async function createOffer(
   productId: string,
   buyerId: string,
   amount: number,
   offerType: 'bargain' | 'direct' = 'bargain'
 ) {
+  // Prevent duplicate offers
+  const exists = await hasExistingOffer(productId, buyerId);
+  if (exists) throw new Error('You already have a pending offer on this item.');
+
   const { data, error } = await supabase
     .from('offers')
     .insert({ product_id: productId, buyer_id: buyerId, amount, offer_type: offerType })

@@ -9,51 +9,16 @@ interface FooterProps {
 export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
-  const footerLinks = {
-    'Shop': [
-      { label: 'Baby Clothes', action: () => {} },
-      { label: 'Toys & Books', action: () => {} },
-      { label: 'Gear & Equipment', action: () => {} },
-      { label: 'Maternity & Nursing', action: () => {} },
-      { label: 'New Arrivals', action: () => {} },
-    ],
-    'Sell': [
-      { label: 'Start Selling', action: onOpenListing },
-      { label: 'Seller Guide', action: () => {} },
-      { label: 'Pricing Tips', action: () => {} },
-      { label: 'Photography Tips', action: () => {} },
-      { label: 'Shipping Guide', action: () => {} },
-    ],
-    'Community': [
-      { label: 'Mom Stories', action: () => {} },
-      { label: 'Parenting Blog', action: () => {} },
-      { label: 'Local Groups', action: () => {} },
-      { label: 'Safety Tips', action: () => {} },
-      { label: 'Sustainability', action: () => {} },
-    ],
-    'Support': [
-      { label: 'Help Center', action: () => {} },
-      { label: 'Contact Us', action: () => {} },
-      { label: 'Trust & Safety', action: () => {} },
-      { label: 'Report an Issue', action: () => {} },
-      { label: 'FAQs', action: () => {} },
-    ],
-  };
-
   return (
     <footer className="bg-stone-900 text-stone-300">
-      {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
           {/* Brand */}
-          <div className="col-span-2">
-            <div className="flex items-center gap-2 mb-4">
+          <div className="flex flex-col items-center md:items-start gap-4">
+            <div className="flex items-center gap-2">
               <img src="/matritwa-logo.png" alt="Matritwa" className="w-9 h-9 rounded-xl object-contain" />
               <span className="text-xl font-bold text-white">Matritwa</span>
             </div>
-            <p className="text-sm text-stone-400 leading-relaxed mb-5 max-w-xs">
-              The trusted marketplace where moms buy and sell gently used baby items. Sustainable, affordable, and community-driven.
-            </p>
             <div className="flex gap-3">
               {[Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
                 <button
@@ -67,37 +32,21 @@ export default function Footer({ onOpenAuth, onOpenListing }: FooterProps) {
           </div>
 
           {/* Links */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 className="font-semibold text-white text-sm mb-4">{title}</h4>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <button
-                      onClick={link.action}
-                      className="text-sm text-stone-400 hover:text-[#FB9B8F] transition-colors"
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="flex flex-wrap justify-center gap-6 text-sm">
+            <button className="text-stone-400 hover:text-[#FB9B8F] transition-colors">Contact Us</button>
+            <button className="text-stone-400 hover:text-[#FB9B8F] transition-colors">Help Center</button>
+            <button className="text-stone-400 hover:text-[#FB9B8F] transition-colors">Report an Issue</button>
+            <button className="text-stone-400 hover:text-[#FB9B8F] transition-colors">Privacy Policy</button>
+          </div>
         </div>
       </div>
 
       {/* Bottom Bar */}
       <div className="border-t border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center">
           <p className="text-xs text-stone-500">
             &copy; {currentYear} Matritwa. All rights reserved.
           </p>
-          <div className="flex gap-5 text-xs text-stone-500">
-            <button className="hover:text-stone-300 transition-colors">Privacy Policy</button>
-            <button className="hover:text-stone-300 transition-colors">Terms of Service</button>
-            <button className="hover:text-stone-300 transition-colors">Cookie Policy</button>
-          </div>
         </div>
       </div>
     </footer>
