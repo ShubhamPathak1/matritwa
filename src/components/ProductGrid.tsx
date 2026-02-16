@@ -1,13 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { SlidersHorizontal, ChevronDown, X, Loader2 } from 'lucide-react';
+import { SlidersHorizontal, ChevronDown, X, Loader2, Shirt, Puzzle, Baby, HeartPulse } from 'lucide-react';
 import { DbProduct, fetchProducts } from '@/lib/database';
-import { conditions, categoryLabels } from '@/data/products';
+import { categories, conditions, categoryLabels } from '@/data/products';
 import { useAuth } from '@/contexts/AuthContext';
 import ProductCard from './ProductCard';
+
+const categoryIcons: Record<string, React.ReactNode> = {
+  clothes: <Shirt className="w-4 h-4" />,
+  toys: <Puzzle className="w-4 h-4" />,
+  gear: <Baby className="w-4 h-4" />,
+  maternity: <HeartPulse className="w-4 h-4" />,
+};
 
 interface ProductGridProps {
   searchQuery: string;
   selectedCategory: string | null;
+  onSelectCategory: (category: string | null) => void;
   favorites: Set<string>;
   onToggleFavorite: (id: string) => void;
   onViewProduct: (product: DbProduct) => void;
@@ -18,6 +26,7 @@ interface ProductGridProps {
 export default function ProductGrid({
   searchQuery,
   selectedCategory,
+  onSelectCategory,
   favorites,
   onToggleFavorite,
   onViewProduct,
@@ -62,6 +71,7 @@ export default function ProductGrid({
   }, [loadProducts]);
 
   const activeFilters = [
+    selectedCategory ? (categoryLabels[selectedCategory] || selectedCategory) : null,
     conditionFilter !== 'all' ? conditionFilter : null,
     priceRange !== 'all'
       ? priceRange === '0-15' ? 'Under $15'
@@ -74,6 +84,34 @@ export default function ProductGrid({
   return (
     <section ref={gridRef} className="py-14 bg-stone-50" id="browse">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Category pills */}
+        <div className="flex flex-wrap gap-2 mb-8">
+          <button
+            onClick={() => onSelectCategory(null)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              !selectedCategory
+                ? 'bg-[#FB9B8F] text-white shadow-md shadow-[#FB9B8F]/25'
+                : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+            }`}
+          >
+            All
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => onSelectCategory(selectedCategory === cat.id ? null : cat.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                selectedCategory === cat.id
+                  ? 'bg-[#FB9B8F] text-white shadow-md shadow-[#FB9B8F]/25'
+                  : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300 hover:bg-stone-50'
+              }`}
+            >
+              {categoryIcons[cat.id]}
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -185,7 +223,8 @@ export default function ProductGrid({
                 {filter}
                 <button
                   onClick={() => {
-                    if (conditions.includes(filter as any)) setConditionFilter('all');
+                    if (Object.values(categoryLabels).includes(filter as string)) onSelectCategory(null);
+                    else if (conditions.includes(filter as any)) setConditionFilter('all');
                     else setPriceRange('all');
                   }}
                   className="hover:bg-[#FB9B8F]/20 rounded-full p-0.5"
@@ -195,7 +234,7 @@ export default function ProductGrid({
               </span>
             ))}
             <button
-              onClick={() => { setConditionFilter('all'); setPriceRange('all'); }}
+              onClick={() => { onSelectCategory(null); setConditionFilter('all'); setPriceRange('all'); }}
               className="text-sm text-stone-500 hover:text-stone-700 underline"
             >
               Clear all
@@ -229,7 +268,7 @@ export default function ProductGrid({
             <h3 className="text-lg font-semibold text-stone-700 mb-2">No items found</h3>
             <p className="text-stone-500 mb-4">Try adjusting your filters or search terms</p>
             <button
-              onClick={() => { setConditionFilter('all'); setPriceRange('all'); }}
+              onClick={() => { onSelectCategory(null); setConditionFilter('all'); setPriceRange('all'); }}
               className="px-6 py-2.5 bg-[#FB9B8F] text-[#4A4A4A] rounded-xl font-medium hover:bg-[#FDC3A1] transition-colors"
             >
               Reset Filters

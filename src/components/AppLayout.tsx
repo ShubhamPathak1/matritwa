@@ -2,8 +2,6 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { DbProduct, fetchFavorites, addFavorite, removeFavorite, createHealthProfile } from '@/lib/database';
 import Navbar from './Navbar';
-import HeroSection from './HeroSection';
-import CategoryCards from './CategoryCards';
 import TrustBadges from './TrustBadges';
 import ProductGrid from './ProductGrid';
 import HowItWorks from './HowItWorks';
@@ -57,15 +55,8 @@ const AppLayout: React.FC = () => {
     setSearchQuery(query);
   }, []);
 
-  const handleBrowse = useCallback(() => {
-    gridRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
-
   const handleSelectCategory = useCallback((category: string | null) => {
     setSelectedCategory(category);
-    setTimeout(() => {
-      gridRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
   }, []);
 
   const handleToggleFavorite = useCallback((id: string) => {
@@ -157,13 +148,12 @@ const AppLayout: React.FC = () => {
         <CareDashboard />
       ) : (
         <>
-          <HeroSection onSearch={handleSearch} onBrowse={handleBrowse} onSell={() => setListingOpen(true)} />
           <TrustBadges />
-          <CategoryCards selectedCategory={selectedCategory} onSelectCategory={handleSelectCategory} />
 
           <ProductGrid
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
+            onSelectCategory={handleSelectCategory}
             favorites={favorites}
             onToggleFavorite={handleToggleFavorite}
             onViewProduct={handleViewProduct}
