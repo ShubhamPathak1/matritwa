@@ -7,7 +7,6 @@ import ProductGrid from './ProductGrid';
 import HowItWorks from './HowItWorks';
 import Testimonials from './Testimonials';
 import RecentlyViewed from './RecentlyViewed';
-import Newsletter from './Newsletter';
 import Footer from './Footer';
 import ProductDetailModal from './ProductDetailModal';
 import ChatModal from './ChatModal';
@@ -148,8 +147,6 @@ const AppLayout: React.FC = () => {
         <CareDashboard />
       ) : (
         <>
-          <TrustBadges />
-
           <ProductGrid
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
@@ -161,10 +158,11 @@ const AppLayout: React.FC = () => {
             refreshKey={refreshKey}
           />
 
+          <TrustBadges />
+
           <HowItWorks />
           <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
           <Testimonials />
-          <Newsletter />
           <Footer onOpenAuth={() => setAuthOpen(true)} onOpenListing={() => setListingOpen(true)} />
         </>
       )}
