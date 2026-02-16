@@ -162,7 +162,9 @@ export default function ProductDetailModal({
                         <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                         {product.seller.rating} ({product.seller.reviews_count})
                       </span>
-                      <span>Mom since {product.seller.mom_since}</span>
+                      {product.seller.mom_since && (
+                        <span>Mom since {product.seller.mom_since}</span>
+                      )}
                     </div>
                   </div>
                   <div className="text-right">

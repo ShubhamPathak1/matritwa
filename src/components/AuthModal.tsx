@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { X, Mail, Lock, User, Eye, EyeOff, ShoppingBag, Calendar, Loader2 } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { X, Mail, Lock, User, Eye, EyeOff, ShoppingBag, Loader2, Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { validatePassword } from '@/lib/database';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -11,18 +12,56 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const { login, register, error: authError, clearError } = useAuth();
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '', momSince: '' });
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Password strength rules (live feedback)
+  const passwordChecks = useMemo(() => {
+    const p = form.password;
+    return [
+      { label: 'At least 8 characters', met: p.length >= 8 },
+      { label: 'Uppercase letter', met: /[A-Z]/.test(p) },
+      { label: 'Lowercase letter', met: /[a-z]/.test(p) },
+      { label: 'Number', met: /[0-9]/.test(p) },
+      { label: 'Special character (!@#$...)', met: /[^A-Za-z0-9]/.test(p) },
+    ];
+  }, [form.password]);
+
+  const passwordStrength = useMemo(() => {
+    const met = passwordChecks.filter((c) => c.met).length;
+    if (met <= 1) return { label: 'Weak', color: 'bg-red-500', width: '20%' };
+    if (met <= 2) return { label: 'Weak', color: 'bg-red-400', width: '40%' };
+    if (met <= 3) return { label: 'Fair', color: 'bg-amber-400', width: '60%' };
+    if (met <= 4) return { label: 'Good', color: 'bg-emerald-400', width: '80%' };
+    return { label: 'Strong', color: 'bg-emerald-500', width: '100%' };
+  }, [passwordChecks]);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
+
     if (tab === 'signup' && !form.name.trim()) newErrors.name = 'Name is required';
+
     if (!form.email.trim()) newErrors.email = 'Email is required';
-    else if (!/\S+@\S+\.\S+/.test(form.email)) newErrors.email = 'Invalid email';
-    if (!form.password) newErrors.password = 'Password is required';
-    else if (form.password.length < 6) newErrors.password = 'At least 6 characters';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) newErrors.email = 'Enter a valid email address';
+
+    if (!form.password) {
+      newErrors.password = 'Password is required';
+    } else if (tab === 'signup') {
+      const { valid, errors: pwErrors } = validatePassword(form.password);
+      if (!valid) newErrors.password = pwErrors[0]; // show first unmet rule
+    } else if (form.password.length < 8) {
+      newErrors.password = 'At least 8 characters';
+    }
+
+    if (tab === 'signup') {
+      if (!form.confirmPassword) newErrors.confirmPassword = 'Please confirm your password';
+      else if (form.password !== form.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -36,16 +75,20 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     try {
       if (tab === 'signin') {
         await login(form.email, form.password);
+        setSuccessMessage('Welcome back!');
+        setSuccess(true);
+        setTimeout(() => {
+          setSuccess(false);
+          setSuccessMessage('');
+          setForm({ name: '', email: '', password: '', confirmPassword: '' });
+          onClose();
+        }, 1500);
       } else {
-        const momSince = form.momSince ? parseInt(form.momSince) : undefined;
-        await register(form.name, form.email, form.password, momSince);
+        await register(form.name, form.email, form.password);
+        setSuccessMessage('Verification email sent! Please check your inbox and click the link to activate your account.');
+        setSuccess(true);
+        // Don't auto-close — let user read the message and close manually
       }
-      setSuccess(true);
-      setTimeout(() => {
-        setSuccess(false);
-        setForm({ name: '', email: '', password: '', momSince: '' });
-        onClose();
-      }, 1500);
     } catch {
       // Error is handled by AuthContext
     } finally {
@@ -58,7 +101,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div className="relative bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div className="relative bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="bg-gradient-to-br from-[#FB9B8F] to-[#F57799] p-8 text-center relative">
           <button onClick={onClose} className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-full transition-colors">
@@ -92,33 +135,42 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           {success ? (
             <div className="text-center py-6">
               <div className="w-14 h-14 bg-[#FB9B8F] rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+                {tab === 'signup' ? (
+                  <Mail className="w-7 h-7 text-white" />
+                ) : (
+                  <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
               </div>
-              <h3 className="text-lg font-bold text-stone-800">{tab === 'signin' ? 'Welcome back!' : 'Account created!'}</h3>
-              <p className="text-sm text-stone-500 mt-1">Redirecting you...</p>
+              <h3 className="text-lg font-bold text-stone-800">{tab === 'signin' ? 'Welcome back!' : 'Check your email'}</h3>
+              <p className="text-sm text-stone-500 mt-1 px-4">{successMessage}</p>
+              {tab === 'signup' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuccess(false);
+                    setSuccessMessage('');
+                    setForm({ name: '', email: '', password: '', confirmPassword: '' });
+                    setTab('signin');
+                  }}
+                  className="mt-4 text-sm font-medium text-[#F57799] hover:underline"
+                >
+                  Go to Sign In
+                </button>
+              )}
             </div>
           ) : (
             <>
               {tab === 'signup' && (
-                <>
-                  <div>
-                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Full Name</label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-                      <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={`w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.name ? 'border-red-300' : 'border-stone-200'}`} />
-                    </div>
-                    {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1.5">Full Name</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                    <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={`w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.name ? 'border-red-300' : 'border-stone-200'}`} />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-stone-700 mb-1.5">Mom Since (year)</label>
-                    <div className="relative">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-                      <input type="number" value={form.momSince} onChange={(e) => setForm({ ...form, momSince: e.target.value })} placeholder="e.g., 2022" min="1990" max="2026" className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40" />
-                    </div>
-                  </div>
-                </>
+                  {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                </div>
               )}
 
               <div>
@@ -134,13 +186,48 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <label className="block text-sm font-medium text-stone-700 mb-1.5">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-                  <input type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 6 characters" className={`w-full pl-10 pr-12 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.password ? 'border-red-300' : 'border-stone-200'}`} />
+                  <input type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 8 characters" className={`w-full pl-10 pr-12 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.password ? 'border-red-300' : 'border-stone-200'}`} />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-stone-100 rounded">
                     {showPassword ? <EyeOff className="w-4 h-4 text-stone-400" /> : <Eye className="w-4 h-4 text-stone-400" />}
                   </button>
                 </div>
                 {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
+
+                {/* Password strength indicator (signup only) */}
+                {tab === 'signup' && form.password.length > 0 && (
+                  <div className="mt-2 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full transition-all duration-300 ${passwordStrength.color}`} style={{ width: passwordStrength.width }} />
+                      </div>
+                      <span className={`text-xs font-medium ${passwordStrength.color.replace('bg-', 'text-')}`}>{passwordStrength.label}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {passwordChecks.map((check) => (
+                        <div key={check.label} className="flex items-center gap-1.5">
+                          <Check className={`w-3 h-3 flex-shrink-0 ${check.met ? 'text-emerald-500' : 'text-stone-300'}`} />
+                          <span className={`text-xs ${check.met ? 'text-emerald-600' : 'text-stone-400'}`}>{check.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* Confirm password (signup only) */}
+              {tab === 'signup' && (
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1.5">Confirm Password</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                    <input type={showConfirmPassword ? 'text' : 'password'} value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} placeholder="Re-enter your password" className={`w-full pl-10 pr-12 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.confirmPassword ? 'border-red-300' : 'border-stone-200'}`} />
+                    <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-stone-100 rounded">
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4 text-stone-400" /> : <Eye className="w-4 h-4 text-stone-400" />}
+                    </button>
+                  </div>
+                  {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword}</p>}
+                </div>
+              )}
 
               {authError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl">
@@ -156,6 +243,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {tab === 'signin' ? 'Sign In' : 'Create Account'}
               </button>
+
+              {tab === 'signup' && (
+                <p className="text-xs text-stone-400 text-center">
+                  You&apos;ll receive a verification email to confirm your account.
+                </p>
+              )}
             </>
           )}
         </form>
