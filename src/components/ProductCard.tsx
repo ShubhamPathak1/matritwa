@@ -1,7 +1,8 @@
 import React from 'react';
-import { Heart, MapPin, Clock, Star } from 'lucide-react';
+import { Heart, MapPin, Clock, ShoppingCart } from 'lucide-react';
 import { DbProduct } from '@/lib/database';
 import { buyerTotal, formatRs } from '@/lib/pricing';
+import { useCart } from '@/contexts/CartContext';
 
 interface ProductCardProps {
   product: DbProduct;
@@ -23,6 +24,8 @@ function daysAgo(dateStr: string) {
 }
 
 export default function ProductCard({ product, isFavorited, onToggleFavorite, onViewProduct }: ProductCardProps) {
+  const { addToCart, isInCart } = useCart();
+  const inCart = isInCart(product.id);
   const discount = Math.round(((product.original_price - product.price) / product.original_price) * 100);
 
   return (
@@ -103,10 +106,7 @@ export default function ProductCard({ product, isFavorited, onToggleFavorite, on
             <div className="flex-1 min-w-0">
               <span className="text-xs font-medium text-stone-700 truncate block">{product.seller.name}</span>
             </div>
-            <div className="flex items-center gap-1">
-              <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-              <span className="text-xs font-medium text-stone-600">{product.seller.rating}</span>
-            </div>
+
           </div>
         )}
 
@@ -120,6 +120,23 @@ export default function ProductCard({ product, isFavorited, onToggleFavorite, on
             {daysAgo(product.created_at)}
           </span>
         </div>
+
+        {/* Add to Cart */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            addToCart(product);
+          }}
+          className={`mt-3 w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-semibold transition-all active:scale-[0.97] ${
+            inCart
+              ? 'bg-stone-100 text-stone-500 cursor-default'
+              : 'bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white hover:shadow-md hover:shadow-[#FB9B8F]/25'
+          }`}
+          disabled={inCart}
+        >
+          <ShoppingCart className="w-4 h-4" />
+          {inCart ? 'In Cart' : 'Add to Cart'}
+        </button>
       </div>
     </div>
   );

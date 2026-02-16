@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { X, Heart, MapPin, Clock, Star, Shield, MessageCircle, ShoppingBag, ChevronRight, Info, Check, Loader2, ArrowLeft } from 'lucide-react';
+import { X, Heart, MapPin, Clock, Shield, MessageCircle, ShoppingBag, ShoppingCart, ChevronRight, Info, Check, Loader2, ArrowLeft } from 'lucide-react';
 import { DbProduct, createOffer } from '@/lib/database';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
 import { categoryLabels } from '@/data/products';
 import { buyerTotal, buyerFee, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 
@@ -29,6 +30,8 @@ export default function ProductDetailModal({
   onNeedAuth,
 }: ProductDetailModalProps) {
   const { user } = useAuth();
+  const { addToCart, isInCart } = useCart();
+  const inCart = isInCart(product.id);
   const [buyStep, setBuyStep] = useState<'idle' | 'choose' | 'bargain' | 'confirming' | 'done'>('idle');
   const [offerAmount, setOfferAmount] = useState('');
   const [orderSent, setOrderSent] = useState(false);
@@ -158,10 +161,6 @@ export default function ProductDetailModal({
                       <Shield className="w-4 h-4 text-[#FB9B8F]" />
                     </div>
                     <div className="flex items-center gap-3 text-xs text-stone-500 mt-0.5">
-                      <span className="flex items-center gap-1">
-                        <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                        {product.seller.rating} ({product.seller.reviews_count})
-                      </span>
                       {product.seller.mom_since && (
                         <span>Mom since {product.seller.mom_since}</span>
                       )}
@@ -199,6 +198,21 @@ export default function ProductDetailModal({
                 <ShoppingBag className="w-5 h-5" />
                 Buy Item
               </button>
+
+              {!isOwnProduct && (
+                <button
+                  onClick={() => addToCart(product)}
+                  disabled={inCart}
+                  className={`w-full flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all active:scale-[0.98] ${
+                    inCart
+                      ? 'bg-stone-100 text-stone-500 cursor-default'
+                      : 'border-2 border-[#FB9B8F] text-[#F57799] hover:bg-[#FB9B8F]/5'
+                  }`}
+                >
+                  <ShoppingCart className="w-5 h-5" />
+                  {inCart ? 'Already in Cart' : 'Add to Cart'}
+                </button>
+              )}
 
               <div className="flex gap-3">
                 <button
