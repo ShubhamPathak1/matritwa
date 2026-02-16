@@ -337,6 +337,16 @@ export async function loginUser(email: string, password: string) {
   return profile;
 }
 
+export async function loginWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/`,
+    },
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function logoutUser() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

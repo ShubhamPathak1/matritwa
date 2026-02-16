@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { DbProfile } from '@/lib/database';
-import { registerUser, loginUser, logoutUser, fetchProfile, ensureProfile } from '@/lib/database';
+import { registerUser, loginUser, loginWithGoogle as loginWithGoogleDb, logoutUser, fetchProfile, ensureProfile } from '@/lib/database';
 import { supabase } from '@/lib/supabase';
 
 interface AuthContextType {
@@ -8,6 +8,7 @@ interface AuthContextType {
   loading: boolean;
   needsOnboarding: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
   completeOnboarding: () => void;
@@ -21,6 +22,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   needsOnboarding: false,
   login: async () => {},
+  loginWithGoogle: async () => {},
   register: async () => {},
   logout: () => {},
   completeOnboarding: () => {},
@@ -126,6 +128,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const loginWithGoogle = useCallback(async () => {
+    setError(null);
+    try {
+      await loginWithGoogleDb();
+      // OAuth redirects to Google — no further code runs here.
+      // On redirect back, onAuthStateChange fires SIGNED_IN and Effect 2 loads profile.
+    } catch (err: any) {
+      setError(err.message || 'Google sign-in failed');
+      throw err;
+    }
+  }, []);
+
   const register = useCallback(async (name: string, email: string, password: string) => {
     setError(null);
     try {
@@ -159,7 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, loading, needsOnboarding,
-      login, register, logout, completeOnboarding, refreshUser,
+      login, loginWithGoogle, register, logout, completeOnboarding, refreshUser,
       error, clearError,
     }}>
       {children}
