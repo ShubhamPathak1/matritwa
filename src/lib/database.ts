@@ -12,6 +12,7 @@ export interface DbProfile {
   response_time: string;
   location: string;
   onboarded: boolean;
+  role: 'user' | 'admin';
   created_at: string;
 }
 
@@ -1008,4 +1009,85 @@ export async function uploadHealthFile(userId: string, file: File): Promise<stri
     .getPublicUrl(filePath);
 
   return data.publicUrl;
+}
+
+// ─── Admin Functions ─────────────────────────────────────────────────
+
+/** Verify that the current user has admin role (server-side check) */
+export async function verifyAdmin(userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .single();
+  if (error) return false;
+  return data?.role === 'admin';
+}
+
+/** Fetch all users (admin only) */
+export async function adminFetchAllUsers() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data || []) as DbProfile[];
+}
+
+/** Fetch all products including sold (admin only) */
+export async function adminFetchAllProducts() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*, seller:profiles!seller_id(*)')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data || []) as DbProduct[];
+}
+
+/** Delete a product (admin) */
+export async function adminDeleteProduct(productId: string) {
+  const { error } = await supabase
+    .from('products')
+    .delete()
+    .eq('id', productId);
+  if (error) throw error;
+}
+
+/** Delete a user profile (admin) — cascades via FK */
+export async function adminDeleteUser(userId: string) {
+  const { error } = await supabase
+    .from('profiles')
+    .delete()
+    .eq('id', userId);
+  if (error) throw error;
+}
+
+/** Update a user's role (admin) */
+export async function adminUpdateUserRole(userId: string, role: 'user' | 'admin') {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ role })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
+/** Fetch aggregate stats (admin dashboard) */
+export async function adminFetchStats() {
+  const [usersRes, productsRes, activeRes, soldRes, offersRes, conversationsRes] = await Promise.all([
+    supabase.from('profiles').select('*', { count: 'exact', head: true }),
+    supabase.from('products').select('*', { count: 'exact', head: true }),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_sold', false),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_sold', true),
+    supabase.from('offers').select('*', { count: 'exact', head: true }),
+    supabase.from('conversations').select('*', { count: 'exact', head: true }),
+  ]);
+
+  return {
+    totalUsers: usersRes.count || 0,
+    totalProducts: productsRes.count || 0,
+    activeListings: activeRes.count || 0,
+    soldProducts: soldRes.count || 0,
+    totalOffers: offersRes.count || 0,
+    totalConversations: conversationsRes.count || 0,
+  };
 }

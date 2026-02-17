@@ -7,6 +7,7 @@ interface AuthContextType {
   user: DbProfile | null;
   loading: boolean;
   needsOnboarding: boolean;
+  isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
@@ -21,6 +22,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   needsOnboarding: false,
+  isAdmin: false,
   login: async () => {},
   loginWithGoogle: async () => {},
   register: async () => {},
@@ -170,9 +172,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const clearError = useCallback(() => setError(null), []);
 
+  const isAdmin = user?.role === 'admin';
+
   return (
     <AuthContext.Provider value={{
-      user, loading, needsOnboarding,
+      user, loading, needsOnboarding, isAdmin,
       login, loginWithGoogle, register, logout, completeOnboarding, refreshUser,
       error, clearError,
     }}>

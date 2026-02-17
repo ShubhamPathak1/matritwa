@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package, ShoppingCart } from 'lucide-react';
+import { Search, Heart, MessageCircle, Plus, User, Menu, X, LogOut, HeartPulse, Store, Package, ShoppingCart, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchUserListings } from '@/lib/database';
 import type { AppMode } from './AppLayout';
@@ -25,7 +25,7 @@ export default function Navbar({
   onOpenChat, onOpenFavorites, onOpenCart, onOpenListing, onOpenAuth,
   mode, onModeChange,
 }: NavbarProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [listingCount, setListingCount] = useState(0);
@@ -102,6 +102,11 @@ export default function Navbar({
                   <Package className="w-5 h-5 text-stone-500 group-hover:text-[#FB9B8F] transition-colors" />
                   {listingCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#FB9B8F] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{listingCount}</span>}
                 </button>
+                {isAdmin && (
+                  <button onClick={() => navigate('/admin')} className="p-2.5 rounded-xl hover:bg-stone-100 transition-colors group" title="Admin Panel">
+                    <ShieldCheck className="w-5 h-5 text-stone-500 group-hover:text-[#F57799] transition-colors" />
+                  </button>
+                )}
                 <button onClick={() => navigate('/profile')} className="flex items-center gap-2 px-3 py-1.5 bg-stone-50 rounded-full border border-stone-200 hover:bg-stone-100 transition-colors" title="View Profile">
                   <img src={user.avatar_url} alt={user.name} className="w-6 h-6 rounded-full object-cover" />
                   <span className="text-sm font-medium text-stone-700 max-w-[100px] truncate">{user.name}</span>
@@ -187,6 +192,11 @@ export default function Navbar({
               <button onClick={() => { navigate('/my-marketplace'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
                 <Package className="w-5 h-5 text-[#FB9B8F]" /><span className="text-sm font-medium text-stone-700">My Listings</span>
                 {listingCount > 0 && <span className="ml-auto bg-[#FB9B8F]/10 text-[#F57799] text-xs font-bold px-2 py-0.5 rounded-full">{listingCount}</span>}
+              </button>
+            )}
+            {user && isAdmin && (
+              <button onClick={() => { navigate('/admin'); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
+                <ShieldCheck className="w-5 h-5 text-[#F57799]" /><span className="text-sm font-medium text-stone-700">Admin Panel</span>
               </button>
             )}
             <button onClick={() => { onOpenListing(); setMobileMenuOpen(false); }} className="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-stone-50 transition-colors">
