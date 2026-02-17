@@ -11,6 +11,7 @@ export interface DbProfile {
   mom_since: number;
   response_time: string;
   location: string;
+  phone_number: string;
   onboarded: boolean;
   role: 'user' | 'admin';
   created_at: string;
@@ -250,7 +251,7 @@ export function validatePassword(password: string): { valid: boolean; errors: st
 }
 
 // ─── Auth / Profiles (Supabase Auth) ─────────────────────────────────
-export async function registerUser(name: string, email: string, password: string) {
+export async function registerUser(name: string, email: string, password: string, phone_number?: string) {
   // Frontend validation (also enforced here as a safeguard)
   const { valid, errors: pwErrors } = validatePassword(password);
   if (!valid) throw new Error(pwErrors.join('. '));
@@ -261,7 +262,7 @@ export async function registerUser(name: string, email: string, password: string
     email: email.toLowerCase(),
     password,
     options: {
-      data: { name }, // stored in auth.users.raw_user_meta_data
+      data: { name, phone_number: phone_number || '' }, // stored in auth.users.raw_user_meta_data
       emailRedirectTo: `${window.location.origin}/`,
     },
   });
@@ -299,6 +300,7 @@ export async function ensureProfile(authUser: { id: string; email?: string; user
 
   const name = authUser.user_metadata?.name || 'Mom';
   const email = (authUser.email || '').toLowerCase();
+  const phone_number = authUser.user_metadata?.phone_number || '';
 
   const { data: profile, error } = await supabase
     .from('profiles')
@@ -306,6 +308,7 @@ export async function ensureProfile(authUser: { id: string; email?: string; user
       id: authUser.id,
       name,
       email,
+      phone_number,
       avatar_url: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=FB9B8F`,
     })
     .select()
@@ -437,7 +440,7 @@ export async function updateHealthProfile(
 
 export async function updateProfile(
   userId: string,
-  updates: Partial<Pick<DbProfile, 'name' | 'location' | 'avatar_url'>>
+  updates: Partial<Pick<DbProfile, 'name' | 'location' | 'avatar_url' | 'phone_number'>>
 ) {
   const { data, error } = await supabase
     .from('profiles')

@@ -15,6 +15,8 @@ import {
   ChevronUp,
   Truck,
   Package,
+  Phone,
+  User,
 } from 'lucide-react';
 import { buyerTotal, formatRs } from '@/lib/pricing';
 
@@ -155,7 +157,25 @@ export default function MyOrdersPanel() {
                               <p className="text-sm font-semibold text-stone-800 truncate">
                                 {order.product?.title || 'Unknown Product'}
                               </p>
-                              <div className="flex items-center gap-2 mt-0.5">
+                              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                                {order.product?.seller && (
+                                  <>
+                                    <div className="flex items-center gap-1 text-stone-400 text-xs">
+                                      <User className="w-3 h-3" />
+                                      <span>{order.product.seller.name}</span>
+                                    </div>
+                                    {order.product.seller.phone_number && (
+                                      <>
+                                        <span className="text-stone-200">·</span>
+                                        <div className="flex items-center gap-1 text-stone-400 text-xs">
+                                          <Phone className="w-3 h-3" />
+                                          <span>{order.product.seller.phone_number}</span>
+                                        </div>
+                                      </>
+                                    )}
+                                    <span className="text-stone-200">·</span>
+                                  </>
+                                )}
                                 <span className="text-xs text-stone-400">{timeAgo(order.created_at)}</span>
                                 <span className="text-stone-200">·</span>
                                 <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${

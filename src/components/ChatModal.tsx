@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { X, Send, ArrowLeft, Image, Star, Loader2 } from 'lucide-react';
+import { X, Send, ArrowLeft, Image, Star, Loader2, Phone } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   DbConversation, DbMessage, DbProduct,
@@ -263,6 +263,12 @@ export default function ChatModal({ isOpen, onClose, initialProduct, initialBuye
                     <span className="flex items-center gap-0.5">
                       <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                       {getOtherUser(activeConvo)?.rating}
+                    </span>
+                  )}
+                  {getOtherUser(activeConvo)?.phone_number && (
+                    <span className="flex items-center gap-1 text-stone-400">
+                      <Phone className="w-3 h-3" />
+                      {getOtherUser(activeConvo)?.phone_number}
                     </span>
                   )}
                 </div>

@@ -1,7 +1,8 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
-import { DbProduct, fetchFavorites, addFavorite, removeFavorite, createHealthProfile } from '@/lib/database';
+import { DbProduct, fetchFavorites, addFavorite, removeFavorite, updateProfile } from '@/lib/database';
+import { Phone, Loader2 } from 'lucide-react';
 import Navbar from './Navbar';
 import TrustBadges from './TrustBadges';
 import ProductGrid from './ProductGrid';
@@ -15,17 +16,18 @@ import ListingModal from './ListingModal';
 import FavoritesPanel from './FavoritesPanel';
 import CartPanel from './CartPanel';
 import AuthModal from './AuthModal';
-import HealthQuestionnaire, { HealthAnswers } from './HealthQuestionnaire';
 import CareDashboard from './CareDashboard';
 
 export type AppMode = 'care' | 'marketplace';
 
 const AppLayout: React.FC = () => {
-  const { user, needsOnboarding, completeOnboarding } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { totalItems } = useCart();
 
   const [mode, setMode] = useState<AppMode>('marketplace');
-  const [onboardingLoading, setOnboardingLoading] = useState(false);
+  const [phonePromptOpen, setPhonePromptOpen] = useState(false);
+  const [phoneInput, setPhoneInput] = useState('');
+  const [savingPhone, setSavingPhone] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -53,6 +55,30 @@ const AppLayout: React.FC = () => {
       setFavorites(new Set());
     }
   }, [user]);
+
+  // Show phone prompt for users who don't have a phone number yet (e.g. OAuth users)
+  useEffect(() => {
+    if (user && !user.phone_number) {
+      // Small delay so it doesn't flash on initial load
+      const timer = setTimeout(() => setPhonePromptOpen(true), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [user]);
+
+  const handleSavePhone = async () => {
+    if (!user || !phoneInput.trim()) return;
+    setSavingPhone(true);
+    try {
+      await updateProfile(user.id, { phone_number: phoneInput.trim() });
+      await refreshUser();
+      setPhonePromptOpen(false);
+    } catch (err) {
+      console.error('Failed to save phone:', err);
+    } finally {
+      setSavingPhone(false);
+    }
+  };
+
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -95,43 +121,6 @@ const AppLayout: React.FC = () => {
     setChatOpen(true);
   }, [user]);
 
-  const handleOnboardingComplete = useCallback(async (answers: HealthAnswers) => {
-    if (!user) return;
-    setOnboardingLoading(true);
-    try {
-      await createHealthProfile(user.id, {
-        stage: answers.stage,
-        due_date: answers.due_date || undefined,
-        baby_dob: answers.baby_dob || undefined,
-        num_children: answers.num_children,
-        health_conditions: answers.health_conditions,
-        blood_type: answers.blood_type,
-        allergies: answers.allergies,
-        doctor_name: answers.doctor_name,
-        hospital: answers.hospital,
-        emergency_contact: answers.emergency_contact,
-        location: answers.location,
-      });
-    } catch (err) {
-      console.error('Onboarding error:', err);
-    } finally {
-      // Always transition past the questionnaire, even if DB save failed
-      completeOnboarding();
-      setOnboardingLoading(false);
-    }
-  }, [user, completeOnboarding]);
-
-  // Show health questionnaire for users who haven't onboarded
-  if (user && needsOnboarding) {
-    return (
-      <HealthQuestionnaire
-        userName={user.name}
-        onComplete={handleOnboardingComplete}
-        loading={onboardingLoading}
-      />
-    );
-  }
-
   return (
     <div className="min-h-screen bg-white">
       <Navbar
@@ -164,7 +153,7 @@ const AppLayout: React.FC = () => {
             refreshKey={refreshKey}
           />
 
-          <TrustBadges />
+          {/* <TrustBadges /> */}
 
           <HowItWorks />
           <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
@@ -216,6 +205,37 @@ const AppLayout: React.FC = () => {
       />
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+
+      {/* Phone Number Prompt (for OAuth / users without phone) — mandatory */}
+      {phonePromptOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+          <div className="relative bg-white rounded-2xl max-w-sm w-full shadow-2xl p-6 text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-14 h-14 bg-[#FB9B8F]/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+              <Phone className="w-7 h-7 text-[#F57799]" />
+            </div>
+            <h3 className="text-lg font-bold text-stone-800">Phone number required</h3>
+            <p className="text-sm text-stone-500 mt-1 mb-4">
+              Please add your phone number to continue. This is required so buyers and sellers can reach you.
+            </p>
+            <input
+              type="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              placeholder="e.g. 98XXXXXXXX"
+              className="w-full px-4 py-3 border border-stone-200 rounded-xl text-sm text-center focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 mb-3"
+            />
+            <button
+              onClick={handleSavePhone}
+              disabled={!phoneInput.trim() || savingPhone}
+              className="w-full py-3 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {savingPhone && <Loader2 className="w-4 h-4 animate-spin" />}
+              Save & Continue
+            </button>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }

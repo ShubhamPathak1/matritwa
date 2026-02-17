@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Heart, Baby, Calendar, Activity, Stethoscope, Bell,
   MessageCircle, TrendingUp, Sun, Moon, Cloud,
@@ -6,13 +6,14 @@ import {
   Shield, Siren,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { DbHealthProfile, fetchHealthProfile } from '@/lib/database';
+import { DbHealthProfile, fetchHealthProfile, createHealthProfile, markOnboarded, updateProfile } from '@/lib/database';
 import AppointmentTracker from './AppointmentTracker';
 import VaccineTracker from './VaccineTracker';
 import EmergencyAlert from './EmergencyAlert';
 import SymptomLogger from './SymptomLogger';
 import HealthRecords from './HealthRecords';
 import AamaChatBot from './AamaChatBot';
+import HealthQuestionnaire, { HealthAnswers } from './HealthQuestionnaire';
 
 function getWeeksSince(dateStr: string): number {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -108,10 +109,11 @@ const milestones = [
 ];
 
 export default function CareDashboard() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [healthProfile, setHealthProfile] = useState<DbHealthProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [onboardingLoading, setOnboardingLoading] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -122,11 +124,52 @@ export default function CareDashboard() {
     }
   }, [user]);
 
+  const handleOnboardingComplete = useCallback(async (answers: HealthAnswers) => {
+    if (!user) return;
+    setOnboardingLoading(true);
+    try {
+      const hp = await createHealthProfile(user.id, {
+        stage: answers.stage,
+        due_date: answers.due_date || undefined,
+        baby_dob: answers.baby_dob || undefined,
+        num_children: answers.num_children,
+        health_conditions: answers.health_conditions,
+        blood_type: answers.blood_type,
+        allergies: answers.allergies,
+        doctor_name: answers.doctor_name,
+        hospital: answers.hospital,
+        emergency_contact: answers.emergency_contact,
+        location: answers.location,
+      });
+      setHealthProfile(hp);
+      // Save phone number to profile if provided
+      if (answers.phone_number) {
+        await updateProfile(user.id, { phone_number: answers.phone_number });
+      }
+      await refreshUser();
+    } catch (err) {
+      console.error('Health profile creation error:', err);
+    } finally {
+      setOnboardingLoading(false);
+    }
+  }, [user, refreshUser]);
+
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="w-8 h-8 border-3 border-[#FB9B8F] border-t-transparent rounded-full animate-spin" />
       </div>
+    );
+  }
+
+  // Show health questionnaire if no health profile exists yet
+  if (!healthProfile) {
+    return (
+      <HealthQuestionnaire
+        userName={user?.name || 'Mom'}
+        onComplete={handleOnboardingComplete}
+        loading={onboardingLoading}
+      />
     );
   }
 

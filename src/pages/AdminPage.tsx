@@ -26,7 +26,7 @@ import {
 import {
   ArrowLeft, Users, Package, ShoppingCart, MessageCircle, Tag, TrendingUp,
   Search, Trash2, ShieldCheck, ShieldOff, Loader2, ShieldAlert, ChevronDown,
-  ChevronUp, Calendar, MapPin, Star, AlertTriangle, DollarSign, Clock,
+  ChevronUp, Calendar, MapPin, Star, AlertTriangle, DollarSign, Clock, Phone,
   CheckCircle2, XCircle, BarChart3, ArrowUpRight, ArrowDownRight, RefreshCw,
 } from 'lucide-react';
 
@@ -654,8 +654,8 @@ export default function AdminPage() {
                 </div>
 
                 <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-                  <div className="hidden md:grid grid-cols-[2fr_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase">
-                    <span>Name</span><span>Email</span><span>Role</span><span>Location</span><span>Joined</span><span className="text-right">Actions</span>
+                  <div className="hidden md:grid grid-cols-[2fr_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-stone-50 border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase">
+                    <span>Name</span><span>Email</span><span>Phone</span><span>Role</span><span>Location</span><span>Joined</span><span className="text-right">Actions</span>
                   </div>
                   {filteredUsers.length === 0 ? (
                     <div className="px-5 py-12 text-center text-stone-400 text-sm">No users found.</div>
@@ -663,7 +663,7 @@ export default function AdminPage() {
                     filteredUsers.map((u) => (
                       <div key={u.id} className="border-b border-stone-100 last:border-0">
                         {/* Desktop */}
-                        <div className="hidden md:grid grid-cols-[2fr_2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-stone-50/60 transition-colors">
+                        <div className="hidden md:grid grid-cols-[2fr_2fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3.5 items-center hover:bg-stone-50/60 transition-colors">
                           <div className="flex items-center gap-3 min-w-0">
                             <img src={u.avatar_url} alt={u.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
                             <div className="min-w-0">
@@ -672,6 +672,7 @@ export default function AdminPage() {
                             </div>
                           </div>
                           <span className="text-sm text-stone-600 truncate">{u.email}</span>
+                          <span className="text-sm text-stone-500 truncate">{u.phone_number || '—'}</span>
                           <span>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                               u.role === 'admin' ? 'bg-[#F57799]/10 text-[#F57799]' : 'bg-stone-100 text-stone-500'
@@ -711,6 +712,7 @@ export default function AdminPage() {
                           </button>
                           {expandedUser === u.id && (
                             <div className="mt-3 pl-12 space-y-2 text-sm text-stone-600">
+                              <div className="flex items-center gap-2"><Phone className="w-3.5 h-3.5" /><span>{u.phone_number || 'No phone'}</span></div>
                               <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5" /><span>{u.location || 'Not set'}</span></div>
                               <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /><span>Joined {new Date(u.created_at).toLocaleDateString()}</span></div>
                               <div className="flex items-center gap-2"><Star className="w-3.5 h-3.5" /><span>Rating: {u.rating} ({u.reviews_count} reviews)</span></div>
@@ -944,6 +946,7 @@ export default function AdminPage() {
                               <div className="min-w-0">
                                 <p className="text-sm text-stone-800 truncate">{buyer?.name || '—'}</p>
                                 <p className="text-[10px] text-stone-400 truncate">{buyer?.email || ''}</p>
+                                {buyer?.phone_number && <p className="text-[10px] text-stone-400 truncate flex items-center gap-0.5"><Phone className="w-2.5 h-2.5" />{buyer.phone_number}</p>}
                               </div>
                             </div>
                             <div className="flex items-center gap-2 min-w-0">
@@ -951,6 +954,7 @@ export default function AdminPage() {
                               <div className="min-w-0">
                                 <p className="text-sm text-stone-800 truncate">{seller?.name || '—'}</p>
                                 <p className="text-[10px] text-stone-400 truncate">{seller?.email || ''}</p>
+                                {seller?.phone_number && <p className="text-[10px] text-stone-400 truncate flex items-center gap-0.5"><Phone className="w-2.5 h-2.5" />{seller.phone_number}</p>}
                               </div>
                             </div>
                             <span className="text-sm font-semibold text-stone-800">Rs {o.amount.toLocaleString()}</span>
