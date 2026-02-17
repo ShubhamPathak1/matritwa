@@ -332,6 +332,12 @@ END $$;
 ALTER TABLE offers ADD COLUMN IF NOT EXISTS offer_type VARCHAR(20) DEFAULT 'bargain';
 
 -- =============================================
+-- MIGRATION: Add role column to profiles
+-- =============================================
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'user';
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
+
+-- =============================================
 -- MIGRATION: Drop password_hash column (auth now handled by Supabase Auth)
 -- =============================================
 ALTER TABLE profiles DROP COLUMN IF EXISTS password_hash;
