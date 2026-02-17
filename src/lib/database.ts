@@ -1073,13 +1073,21 @@ export async function adminUpdateUserRole(userId: string, role: 'user' | 'admin'
 
 /** Fetch aggregate stats (admin dashboard) */
 export async function adminFetchStats() {
-  const [usersRes, productsRes, activeRes, soldRes, offersRes, conversationsRes] = await Promise.all([
+  const [
+    usersRes, productsRes, activeRes, soldRes,
+    offersRes, pendingOffersRes, acceptedOffersRes, rejectedOffersRes,
+    conversationsRes, messagesRes
+  ] = await Promise.all([
     supabase.from('profiles').select('*', { count: 'exact', head: true }),
     supabase.from('products').select('*', { count: 'exact', head: true }),
     supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_sold', false),
     supabase.from('products').select('*', { count: 'exact', head: true }).eq('is_sold', true),
     supabase.from('offers').select('*', { count: 'exact', head: true }),
+    supabase.from('offers').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('offers').select('*', { count: 'exact', head: true }).eq('status', 'accepted'),
+    supabase.from('offers').select('*', { count: 'exact', head: true }).eq('status', 'rejected'),
     supabase.from('conversations').select('*', { count: 'exact', head: true }),
+    supabase.from('messages').select('*', { count: 'exact', head: true }),
   ]);
 
   return {
@@ -1088,6 +1096,75 @@ export async function adminFetchStats() {
     activeListings: activeRes.count || 0,
     soldProducts: soldRes.count || 0,
     totalOffers: offersRes.count || 0,
+    pendingOffers: pendingOffersRes.count || 0,
+    acceptedOffers: acceptedOffersRes.count || 0,
+    rejectedOffers: rejectedOffersRes.count || 0,
     totalConversations: conversationsRes.count || 0,
+    totalMessages: messagesRes.count || 0,
+  };
+}
+
+/** Fetch all offers with buyer/product/seller details (admin) */
+export async function adminFetchAllOffers() {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*, buyer:profiles!buyer_id(*), product:products!product_id(*, seller:profiles!seller_id(*))')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return (data || []) as DbOfferWithDetails[];
+}
+
+/** Fetch products with created_at for timeline chart data */
+export async function adminFetchProductTimeline() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('created_at, is_sold, category')
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+/** Fetch user signup timeline */
+export async function adminFetchUserTimeline() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('created_at')
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+/** Fetch offer timeline with statuses */
+export async function adminFetchOfferTimeline() {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('created_at, status, amount')
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+/** Fetch category distribution for products */
+export async function adminFetchCategoryDistribution() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('category, is_sold');
+  if (error) throw error;
+  return data || [];
+}
+
+/** Fetch recent activity (latest products, offers, users) */
+export async function adminFetchRecentActivity() {
+  const [recentProducts, recentOffers, recentUsers] = await Promise.all([
+    supabase.from('products').select('*, seller:profiles!seller_id(name, avatar_url)').order('created_at', { ascending: false }).limit(5),
+    supabase.from('offers').select('*, buyer:profiles!buyer_id(name, avatar_url), product:products!product_id(title)').order('created_at', { ascending: false }).limit(5),
+    supabase.from('profiles').select('id, name, email, avatar_url, created_at').order('created_at', { ascending: false }).limit(5),
+  ]);
+
+  return {
+    recentProducts: recentProducts.data || [],
+    recentOffers: recentOffers.data || [],
+    recentUsers: recentUsers.data || [],
   };
 }
