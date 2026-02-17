@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { X, Mail, Lock, User, Eye, EyeOff, ShoppingBag, Loader2, Check } from 'lucide-react';
+import { X, Mail, Lock, User, Eye, EyeOff, ShoppingBag, Loader2, Check, Phone } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { validatePassword } from '@/lib/database';
 
@@ -13,7 +13,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -59,6 +59,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     }
 
     if (tab === 'signup') {
+      if (!form.phone.trim()) newErrors.phone = 'Phone number is required';
       if (!form.confirmPassword) newErrors.confirmPassword = 'Please confirm your password';
       else if (form.password !== form.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
     }
@@ -81,11 +82,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         setTimeout(() => {
           setSuccess(false);
           setSuccessMessage('');
-          setForm({ name: '', email: '', password: '', confirmPassword: '' });
+                  setForm({ name: '', email: '', password: '', confirmPassword: '', phone: '' });
           onClose();
-        }, 1500);
+        }, 500);
       } else {
-        await register(form.name, form.email, form.password);
+        await register(form.name, form.email, form.password, form.phone);
         setSuccessMessage('Verification email sent! Please check your inbox and click the link to activate your account.');
         setSuccess(true);
         // Don't auto-close — let user read the message and close manually
@@ -152,7 +153,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                   onClick={() => {
                     setSuccess(false);
                     setSuccessMessage('');
-                    setForm({ name: '', email: '', password: '', confirmPassword: '' });
+                    setForm({ name: '', email: '', password: '', confirmPassword: '', phone: '' });
                     setTab('signin');
                   }}
                   className="mt-4 text-sm font-medium text-[#F57799] hover:underline"
@@ -207,6 +208,18 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                     <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={`w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.name ? 'border-red-300' : 'border-stone-200'}`} />
                   </div>
                   {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                </div>
+              )}
+
+              {tab === 'signup' && (
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1.5">Phone Number</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                    <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="e.g. 98XXXXXXXX" className={`w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40 ${errors.phone ? 'border-red-300' : 'border-stone-200'}`} />
+                  </div>
+                  {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                  {!errors.phone && <p className="text-xs text-stone-400 mt-1">Required for marketplace transactions</p>}
                 </div>
               )}
 

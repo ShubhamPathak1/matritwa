@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, ChevronLeft, Baby, Heart, Calendar, MapPin, Activity, Stethoscope, Loader2 } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Baby, Heart, Calendar, MapPin, Activity, Stethoscope, Loader2, Phone } from 'lucide-react';
 
 export interface HealthAnswers {
   due_date: string;
@@ -13,6 +13,7 @@ export interface HealthAnswers {
   doctor_name: string;
   hospital: string;
   location: string;
+  phone_number: string;
   emergency_contact: string;
 }
 
@@ -94,6 +95,13 @@ const questions: Question[] = [
     required: true,
   },
   {
+    id: 'phone_number',
+    question: 'What is your phone number?',
+    subtitle: 'So buyers and sellers can reach you on the marketplace',
+    type: 'text',
+    icon: <Phone className="w-6 h-6" />,
+  },
+  {
     id: 'doctor_name',
     question: 'Who is your doctor / midwife?',
     subtitle: 'Optional — for your records',
@@ -136,6 +144,7 @@ export default function HealthQuestionnaire({ userName, onComplete, loading }: H
     doctor_name: '',
     hospital: '',
     location: '',
+    phone_number: '',
     emergency_contact: '',
   });
 

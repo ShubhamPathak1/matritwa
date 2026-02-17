@@ -44,6 +44,7 @@ export default function ProfilePage() {
   /* editable copies */
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
 
   const [stage, setStage] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -61,6 +62,7 @@ export default function ProfilePage() {
     if (!user) return;
     setName(user.name);
     setLocation(user.location || '');
+    setPhoneNumber(user.phone_number || '');
     fetchHealthProfile(user.id)
       .then((hp) => {
         setHealthProfile(hp);
@@ -90,7 +92,7 @@ export default function ProfilePage() {
   const saveAccount = async () => {
     setSaving(true);
     try {
-      await updateProfile(user.id, { name, location });
+      await updateProfile(user.id, { name, location, phone_number: phoneNumber });
       await refreshUser();
       setEditSection(null);
     } catch (err) {
@@ -131,6 +133,7 @@ export default function ProfilePage() {
     // reset to stored values
     setName(user.name);
     setLocation(user.location || '');
+    setPhoneNumber(user.phone_number || '');
     if (healthProfile) {
       setStage(healthProfile.stage);
       setDueDate(healthProfile.due_date || '');
@@ -224,11 +227,21 @@ export default function ProfilePage() {
                       className="input-field"
                     />
                   </Field>
+                  <Field label="Phone Number">
+                    <input
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="input-field"
+                      placeholder="e.g. 98XXXXXXXX"
+                      type="tel"
+                    />
+                  </Field>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <ReadOnly label="Full Name" value={user.name} />
                   <ReadOnly label="Email" value={user.email} />
+                  <ReadOnly label="Phone Number" value={user.phone_number || '—'} icon={<Phone className="w-3.5 h-3.5 text-[#FB9B8F]" />} />
                   <ReadOnly label="Location" value={user.location || '—'} />
                   <ReadOnly label="Member since" value={new Date(user.created_at).toLocaleDateString()} />
                 </div>

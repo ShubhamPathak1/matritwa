@@ -20,6 +20,7 @@ import {
   ShoppingBag,
   Truck,
   MessageCircle,
+  Phone,
 } from 'lucide-react';
 import { sellerReceives, sellerFee, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 
@@ -171,11 +172,20 @@ export default function OffersPanel({ onMessageBuyer }: { onMessageBuyer?: (prod
                               <p className="text-sm font-semibold text-stone-800 truncate">
                                 {offer.product?.title || 'Unknown Product'}
                               </p>
-                              <div className="flex items-center gap-2 mt-0.5">
+                              <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                                 <div className="flex items-center gap-1 text-stone-400 text-xs">
                                   <User className="w-3 h-3" />
                                   <span>{offer.buyer?.name || 'Unknown'}</span>
                                 </div>
+                                {offer.buyer?.phone_number && (
+                                  <>
+                                    <span className="text-stone-200">·</span>
+                                    <div className="flex items-center gap-1 text-stone-400 text-xs">
+                                      <Phone className="w-3 h-3" />
+                                      <span>{offer.buyer.phone_number}</span>
+                                    </div>
+                                  </>
+                                )}
                                 <span className="text-stone-200">·</span>
                                 <span className="text-xs text-stone-400">{timeAgo(offer.created_at)}</span>
                                 <span className="text-stone-200">·</span>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, MapPin, Clock, Shield, MessageCircle, ShoppingBag, ShoppingCart, ChevronRight, Info, Check, Loader2, ArrowLeft } from 'lucide-react';
+import { X, Heart, MapPin, Clock, Shield, MessageCircle, ShoppingBag, ShoppingCart, ChevronRight, Info, Check, Loader2, ArrowLeft, Phone } from 'lucide-react';
 import { DbProduct, createOffer, hasExistingOffer } from '@/lib/database';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
@@ -173,6 +173,12 @@ export default function ProductDetailModal({
                     <div className="flex items-center gap-3 text-xs text-stone-500 mt-0.5">
                       {product.seller.mom_since && (
                         <span>Mom since {product.seller.mom_since}</span>
+                      )}
+                      {product.seller.phone_number && (
+                        <span className="flex items-center gap-1">
+                          <Phone className="w-3 h-3" />
+                          {product.seller.phone_number}
+                        </span>
                       )}
                     </div>
                   </div>

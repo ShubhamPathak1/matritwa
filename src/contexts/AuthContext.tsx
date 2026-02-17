@@ -10,7 +10,7 @@ interface AuthContextType {
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, phone_number?: string) => Promise<void>;
   logout: () => void;
   completeOnboarding: () => void;
   refreshUser: () => Promise<void>;
@@ -105,7 +105,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const profile = await ensureProfile(authUser);
         if (cancelled) return;
         setUser(profile);
-        if (!profile.onboarded) setNeedsOnboarding(true);
       } catch (err) {
         console.error('[Auth] Failed to load profile:', err);
       } finally {
@@ -123,7 +122,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const profile = await loginUser(email, password);
       setUser(profile);
-      setNeedsOnboarding(!profile.onboarded);
     } catch (err: any) {
       setError(err.message || 'Login failed');
       throw err;
@@ -142,10 +140,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
+  const register = useCallback(async (name: string, email: string, password: string, phone_number?: string) => {
     setError(null);
     try {
-      await registerUser(name, email, password);
+      await registerUser(name, email, password, phone_number);
     } catch (err: any) {
       setError(err.message || 'Registration failed');
       throw err;

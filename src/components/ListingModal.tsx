@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { X, Camera, Plus, ChevronRight, ChevronLeft, Check, Loader2, ImagePlus } from 'lucide-react';
+import { X, Camera, Plus, ChevronRight, ChevronLeft, Check, Loader2, ImagePlus, Phone } from 'lucide-react';
 import { sellerReceives, sellerFee, buyerTotal, formatRs, COMMISSION_RATE } from '@/lib/pricing';
 import { useAuth } from '@/contexts/AuthContext';
-import { createProduct } from '@/lib/database';
+import { createProduct, updateProfile } from '@/lib/database';
 import { defaultProductImages } from '@/data/products';
 import LocationPicker from './LocationPicker';
 
@@ -14,8 +14,10 @@ interface ListingModalProps {
 }
 
 export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCreated }: ListingModalProps) {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [step, setStep] = useState(1);
+  const [phonePrompt, setPhonePrompt] = useState('');
+  const [savingPhone, setSavingPhone] = useState(false);
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -138,6 +140,58 @@ export default function ListingModal({ isOpen, onClose, onNeedAuth, onProductCre
     { id: 'gear', label: 'Gear & Equipment' },
     { id: 'maternity', label: 'Maternity & Nursing' },
   ];
+
+  // If user has no phone number, show a phone prompt before listing
+  const needsPhone = user && !user.phone_number;
+
+  const handleSavePhone = async () => {
+    if (!user || !phonePrompt.trim()) return;
+    setSavingPhone(true);
+    try {
+      await updateProfile(user.id, { phone_number: phonePrompt.trim() });
+      await refreshUser();
+    } catch (err) {
+      console.error('Failed to save phone:', err);
+    } finally {
+      setSavingPhone(false);
+    }
+  };
+
+  if (needsPhone) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+        <div className="relative bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <button onClick={() => { onClose(); }} className="absolute top-4 right-4 p-2 hover:bg-stone-100 rounded-full transition-colors">
+            <X className="w-4 h-4 text-stone-500" />
+          </button>
+          <div className="w-14 h-14 bg-[#FB9B8F]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Phone className="w-7 h-7 text-[#FB9B8F]" />
+          </div>
+          <h3 className="text-lg font-bold text-stone-800 mb-2 text-center">Add your phone number</h3>
+          <p className="text-sm text-stone-500 mb-5 text-center">Buyers need a way to reach you. Please add your phone number to continue listing.</p>
+          <div className="relative mb-4">
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+            <input
+              type="tel"
+              value={phonePrompt}
+              onChange={(e) => setPhonePrompt(e.target.value)}
+              placeholder="e.g. 98XXXXXXXX"
+              className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FB9B8F]/40"
+            />
+          </div>
+          <button
+            onClick={handleSavePhone}
+            disabled={!phonePrompt.trim() || savingPhone}
+            className="w-full py-3 bg-gradient-to-r from-[#FB9B8F] to-[#F57799] text-white font-semibold rounded-xl hover:shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {savingPhone && <Loader2 className="w-4 h-4 animate-spin" />}
+            Save & Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const conditions = [
     { id: 'Like New', label: 'Like New', desc: 'Barely used, no visible wear' },

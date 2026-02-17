@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   mom_since     INTEGER DEFAULT EXTRACT(YEAR FROM NOW()),
   response_time VARCHAR(50) DEFAULT 'Usually within 1 hour',
   location      VARCHAR(255) DEFAULT '',
+  phone_number  VARCHAR(20) DEFAULT '',
   onboarded     BOOLEAN DEFAULT FALSE,
   created_at    TIMESTAMPTZ DEFAULT NOW()
 );
@@ -341,6 +342,11 @@ CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
 -- MIGRATION: Drop password_hash column (auth now handled by Supabase Auth)
 -- =============================================
 ALTER TABLE profiles DROP COLUMN IF EXISTS password_hash;
+
+-- =============================================
+-- MIGRATION: Add phone_number column to profiles
+-- =============================================
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS phone_number VARCHAR(20) DEFAULT '';
 
 -- =============================================
 -- STORAGE: health-records bucket for file uploads
