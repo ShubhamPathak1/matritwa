@@ -157,7 +157,7 @@ const AppLayout: React.FC = () => {
 
           <HowItWorks />
           <RecentlyViewed products={recentlyViewed} onViewProduct={handleViewProduct} />
-          <Testimonials />
+          {/* <Testimonials /> */}
           <Footer onOpenAuth={() => setAuthOpen(true)} onOpenListing={() => setListingOpen(true)} />
         </>
       )}
